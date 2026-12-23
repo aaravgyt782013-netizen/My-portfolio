@@ -561,6 +561,239 @@
   };
   M.playground = function () { startDoodle(); startToss(); startTtt(); startMemory(); startSnake(); startExcuses(); };
 
+  /* ---------- QUIZ: which backbencher are you? ---------- */
+  P.quiz = function () {
+    var q = C.quiz || {};
+    return '<section class="page"><div class="container">' + pageHead('quiz', q) +
+      '<div class="qz-shell reveal" id="qz-box"></div></div></section>';
+  };
+  M.quiz = function () {
+    var box = $('#qz-box');
+    if (!box) return;
+    var q = C.quiz || {};
+    var questions = (q.questions || []).filter(function (x) { return x && x.q && (x.options || []).length; });
+    var results = {};
+    (q.results || []).forEach(function (r) { if (r && r.key) results[r.key] = r; });
+    if (!questions.length || !Object.keys(results).length) {
+      box.innerHTML = '<p class="empty-note hand">' + esc(L('quiz', 'empty')) + '</p>';
+      return;
+    }
+    var step = 0, score = {};
+    function renderStart() {
+      step = 0; score = {};
+      box.innerHTML = '<div class="qz-card"><div class="qz-emoji" aria-hidden="true">' + esc(q.startEmoji || '🎭') + '</div>' +
+        '<h2>' + esc(q.startTitle || '') + '</h2><p class="muted">' + esc(q.startText || '') + '</p>' +
+        '<button type="button" class="btn btn-primary magnetic" id="qz-start">' + I.ui('sparkles') + esc(q.startButton || L('quiz', 'start')) + '</button></div>';
+      var b = $('#qz-start');
+      if (b) b.addEventListener('click', renderQuestion);
+    }
+    function renderQuestion() {
+      var item = questions[step];
+      if (!item) { renderResult(); return; }
+      var pct = Math.round((step / questions.length) * 100);
+      box.innerHTML = '<div class="qz-card"><div class="qz-progress" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '" aria-label="' + esc(L('quiz', 'question')) + '"><span style="width:' + pct + '%"></span></div>' +
+        '<p class="qz-count mono">' + esc(L('quiz', 'question')) + ' ' + (step + 1) + ' ' + esc(L('quiz', 'of')) + ' ' + questions.length + '</p>' +
+        '<h2 class="qz-q">' + esc(item.q) + '</h2><div class="qz-options">' +
+        item.options.map(function (o, i) { return '<button type="button" class="qz-opt" data-i="' + i + '">' + esc(o.label || '') + '</button>'; }).join('') +
+        '</div></div>';
+      $$('.qz-opt', box).forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var o = item.options[Number(btn.dataset.i)];
+          if (o && o.key) score[o.key] = (score[o.key] || 0) + 1;
+          step++; renderQuestion();
+        });
+      });
+    }
+    function renderResult() {
+      var bestKey = '', top = -1;
+      Object.keys(results).forEach(function (k) { var v = score[k] || 0; if (v > top) { top = v; bestKey = k; } });
+      var r = results[bestKey] || {};
+      var traits = (r.traits || []).filter(Boolean);
+      box.innerHTML = '<div class="qz-card qz-result pop-in"><p class="qz-count mono">' + esc(L('quiz', 'resultTitle')) + '</p>' +
+        '<div class="qz-emoji qz-result-emoji" aria-hidden="true">' + esc(r.emoji || '🎭') + '</div>' +
+        '<h2>' + esc(r.title || bestKey) + '</h2>' +
+        (r.tagline ? '<p class="hand qz-tag">' + esc(r.tagline) + '</p>' : '') +
+        '<p class="muted">' + esc(r.text || '') + '</p>' +
+        (traits.length ? '<div class="qz-traits">' + traits.map(function (t) { return '<span class="qz-trait hand">' + esc(t) + '</span>'; }).join('') + '</div>' : '') +
+        '<div class="play-tools qz-actions"><button type="button" class="tool" id="qz-copy">' + I.ui('copy') + '<span>' + esc(L('quiz', 'copyResult')) + '</span></button><span class="grow"></span>' +
+        '<button type="button" class="tool primary" id="qz-retake">' + I.ui('refresh-cw') + '<span>' + esc(L('quiz', 'retake')) + '</span></button></div></div>';
+      celebrate();
+      var cp = $('#qz-copy');
+      if (cp) cp.addEventListener('click', function () {
+        copy((r.title || bestKey) + (r.tagline ? ' — ' + r.tagline : '') + ' | ' + location.origin + pathFor('quiz'));
+      });
+      var rt = $('#qz-retake');
+      if (rt) rt.addEventListener('click', renderStart);
+    }
+    renderStart();
+  };
+
+  /* ---------- TROPHY CABINET (achievements) ---------- */
+  P.achievements = function () {
+    var a = C.achievements || {}, items = (a.items || []).filter(function (x) { return x && x.title; });
+    var order = ['legendary', 'epic', 'rare', 'common'], rarities = [];
+    order.forEach(function (r) { if (items.some(function (x) { return String(x.rarity || '').toLowerCase() === r; })) rarities.push(r); });
+    items.forEach(function (x) { var r = String(x.rarity || 'common').toLowerCase(); if (rarities.indexOf(r) === -1) rarities.push(r); });
+    var cap = function (s) { return s ? s.charAt(0).toUpperCase() + s.slice(1) : s; };
+    return '<section class="page"><div class="container">' + pageHead('achievements', a) +
+      '<div class="ach-tools reveal"><div class="filters" id="ach-filters"><button type="button" class="filter active" data-f="*">' + esc(L('achievements', 'all')) + '</button>' +
+        rarities.map(function (r) { return '<button type="button" class="filter" data-f="' + esc(r) + '">' + esc(cap(r)) + '</button>'; }).join('') +
+      '</div><span class="ach-count mono" id="ach-count"></span></div>' +
+      '<div class="ach-grid" id="ach-grid">' + items.map(function (it, i) {
+        var r = String(it.rarity || 'common').toLowerCase().replace(/[^a-z0-9-]/g, '') || 'common';
+        return '<button type="button" class="ach-card rarity-' + r + ' reveal" data-rarity="' + r + '" data-i="' + i + '">' +
+          '<span class="ach-emoji" aria-hidden="true">' + esc(it.emoji || '🏆') + '</span>' +
+          '<span class="ach-rarity mono">' + esc(cap(r)) + '</span>' +
+          '<span class="ach-title">' + esc(it.title) + '</span>' +
+          '<span class="ach-text muted">' + esc(it.text || '') + '</span>' +
+          (it.year ? '<span class="ach-year mono">' + esc(it.year) + '</span>' : '') +
+        '</button>';
+      }).join('') + '</div>' +
+      '<p class="hand ach-hint">' + esc(L('achievements', 'tapHint')) + '</p>' +
+      '</div></section>';
+  };
+  M.achievements = function () {
+    var items = (C.achievements.items || []).filter(function (x) { return x && x.title; });
+    var f = '*';
+    function apply() {
+      var shown = 0;
+      $$('#ach-grid .ach-card').forEach(function (el) {
+        var ok = f === '*' || el.dataset.rarity === f;
+        el.style.display = ok ? '' : 'none';
+        if (ok) { shown++; el.classList.add('visible'); }
+      });
+      var cEl = $('#ach-count');
+      if (cEl) cEl.textContent = shown + '/' + items.length + ' ' + L('achievements', 'trophies');
+    }
+    var fl = $('#ach-filters');
+    if (fl) fl.addEventListener('click', function (e) {
+      var b = e.target.closest('.filter'); if (!b) return;
+      $$('.filter', fl).forEach(function (x) { x.classList.toggle('active', x === b); });
+      f = b.dataset.f; apply();
+    });
+    $$('#ach-grid .ach-card').forEach(function (card) {
+      card.addEventListener('click', function () {
+        var it = items[Number(card.dataset.i)];
+        if (!it) return;
+        var r = String(it.rarity || 'common').toLowerCase();
+        if (r === 'legendary') celebrate();
+        openModal('<button class="icon-btn modal-x" data-close aria-label="' + esc(L('general', 'close')) + '">' + I.ui('x') + '</button>' +
+          '<div class="m-body ach-modal"><div class="ach-emoji ach-modal-emoji" aria-hidden="true">' + esc(it.emoji || '🏆') + '</div>' +
+          '<div class="as-meta mono"><span class="ach-rarity rarity-' + r.replace(/[^a-z0-9-]/g, '') + '">' + esc(r) + '</span>' + (it.year ? '<span>' + esc(it.year) + '</span>' : '') + '</div>' +
+          '<h3>' + esc(it.title) + '</h3>' + paragraphs(it.detail || it.text || '') + '</div>');
+      });
+    });
+    apply();
+  };
+
+  /* ---------- BUCKET LIST ---------- */
+  P.bucketlist = function () {
+    var b = C.bucketlist || {}, items = (b.items || []).filter(function (x) { return x && String(x.text || '').trim(); });
+    return '<section class="page"><div class="container">' + pageHead('bucketlist', b) +
+      '<div class="bkl-shell reveal">' +
+        '<div class="bkl-progress"><div class="bkl-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="bkl-bar"><span id="bkl-bar-fill"></span></div>' +
+        '<p class="mono bkl-count" id="bkl-count"></p></div>' +
+        '<ul class="bkl-list" id="bkl-list">' + items.map(function (it) {
+          return '<li class="bkl-item' + (it.done ? ' done' : '') + '" data-text="' + esc(it.text) + '"><label><input type="checkbox" class="bkl-check"' + (it.done ? ' checked' : '') + '><span class="bkl-box" aria-hidden="true">' + I.ui('check') + '</span><span class="bkl-text">' + esc(it.text) + '</span></label></li>';
+        }).join('') + '</ul>' +
+        '<p class="hand bkl-done-msg" id="bkl-done-msg" hidden>' + esc(L('bucketlist', 'allDone')) + '</p>' +
+        '<form class="bkl-add" id="bkl-form"><label class="sr-only" for="bkl-input">' + esc(L('bucketlist', 'add')) + '</label>' +
+          '<input id="bkl-input" type="text" maxlength="90" autocomplete="off" placeholder="' + esc(L('bucketlist', 'addPlaceholder')) + '">' +
+          '<button class="tool primary" type="submit">' + I.ui('plus') + '<span>' + esc(L('bucketlist', 'add')) + '</span></button></form>' +
+        '<div class="play-tools"><p class="hand bkl-msg" id="bkl-msg" aria-live="polite"></p><span class="grow"></span>' +
+          '<button type="button" class="tool" id="bkl-reset">' + I.ui('rotate-ccw') + '<span>' + esc(L('bucketlist', 'reset')) + '</span></button></div>' +
+      '</div></div></section>';
+  };
+  M.bucketlist = function () {
+    var list = $('#bkl-list');
+    if (!list) return;
+    var KEY = 'pf-bucket-v1';
+    var builtinDone = {};
+    (C.bucketlist.items || []).forEach(function (it) { if (it && it.text) builtinDone[it.text] = !!it.done; });
+    var state = { checked: {}, custom: [] };
+    try {
+      var saved = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (saved) { state.checked = saved.checked || {}; state.custom = (saved.custom || []).filter(Boolean); }
+    } catch (e) {}
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+    function msg(t) { var m = $('#bkl-msg'); if (m) m.textContent = t || ''; }
+    function isChecked(text) { return Object.prototype.hasOwnProperty.call(state.checked, text) ? !!state.checked[text] : !!builtinDone[text]; }
+    function makeRow(text, custom) {
+      var li = document.createElement('li');
+      li.className = 'bkl-item' + (isChecked(text) ? ' done' : '');
+      li.dataset.text = text;
+      if (custom) li.dataset.custom = '1';
+      var label = document.createElement('label');
+      var cb = document.createElement('input');
+      cb.type = 'checkbox'; cb.className = 'bkl-check'; cb.checked = isChecked(text);
+      var box = document.createElement('span');
+      box.className = 'bkl-box'; box.setAttribute('aria-hidden', 'true'); box.innerHTML = I.ui('check');
+      var span = document.createElement('span');
+      span.className = 'bkl-text'; span.textContent = text;
+      label.appendChild(cb); label.appendChild(box); label.appendChild(span);
+      li.appendChild(label);
+      return li;
+    }
+    function update(announceWin) {
+      var rows = $$('.bkl-item', list), done = 0;
+      rows.forEach(function (li) {
+        var cb = $('.bkl-check', li);
+        var on = cb ? cb.checked : false;
+        li.classList.toggle('done', on);
+        if (on) done++;
+      });
+      var total = rows.length, pct = total ? Math.round((done / total) * 100) : 0;
+      var fill = $('#bkl-bar-fill'); if (fill) fill.style.width = pct + '%';
+      var bar = $('#bkl-bar'); if (bar) bar.setAttribute('aria-valuenow', pct);
+      var count = $('#bkl-count');
+      if (count) count.textContent = done + '/' + total + ' ' + L('bucketlist', 'doneWord') + ' · ' + pct + '%';
+      var doneMsg = $('#bkl-done-msg');
+      if (doneMsg) doneMsg.hidden = !(total > 0 && done === total);
+      if (announceWin && total > 0 && done === total) { celebrate(); msg(L('bucketlist', 'allDone')); }
+      return done === total && total > 0;
+    }
+    // restore saved ticks + your own goals
+    $$('.bkl-item', list).forEach(function (li) {
+      var cb = $('.bkl-check', li);
+      if (cb) cb.checked = isChecked(li.dataset.text);
+    });
+    state.custom.forEach(function (text) {
+      if (!builtinDone.hasOwnProperty(text)) list.appendChild(makeRow(text, true));
+    });
+    update(false);
+    list.addEventListener('change', function (e) {
+      var cb = e.target.closest('.bkl-check');
+      if (!cb) return;
+      var li = cb.closest('.bkl-item');
+      state.checked[li.dataset.text] = cb.checked; save();
+      update(true);
+    });
+    var form = $('#bkl-form'), input = $('#bkl-input');
+    if (form) form.addEventListener('submit', function (e) {
+      e.preventDefault();
+      var text = (input.value || '').trim().replace(/\s+/g, ' ').slice(0, 90);
+      if (!text) return;
+      var exists = $$('.bkl-item', list).some(function (li) { return li.dataset.text.toLowerCase() === text.toLowerCase(); });
+      if (exists) { msg('Already on the list! 📝'); input.focus(); return; }
+      list.appendChild(makeRow(text, true));
+      state.custom.push(text); save();
+      input.value = ''; input.focus();
+      update(false);
+      msg(L('bucketlist', 'added'));
+    });
+    var resetBtn = $('#bkl-reset');
+    if (resetBtn) resetBtn.addEventListener('click', function () {
+      state.checked = {}; state.custom = [];
+      $$('.bkl-item[data-custom]', list).forEach(function (li) { li.remove(); });
+      $$('.bkl-item', list).forEach(function (li) {
+        var cb = $('.bkl-check', li);
+        if (cb) cb.checked = !!builtinDone[li.dataset.text];
+      });
+      save(); update(false);
+      msg(L('bucketlist', 'resetMsg'));
+    });
+  };
+
   /* ---------- REVIEWS ---------- */
   P.testimonials = function () {
     var t = C.testimonials || {}, items = t.items || [];
@@ -1106,7 +1339,7 @@
     }
     function finish(res) {
       over = true; busy = false;
-      if (res.who === 'X') { score.you++; say(L('playground', 'tttWin')); }
+      if (res.who === 'X') { score.you++; say(L('playground', 'tttWin')); celebrate(); }
       else if (res.who === 'O') { score.cpu++; say(L('playground', 'tttLose')); }
       else { score.draws++; say(L('playground', 'tttDraw')); }
       saveScore(); render(res.line);
@@ -1186,6 +1419,7 @@
           if (!best || moves < best) { best = moves; try { localStorage.setItem('pf-memory-best', String(best)); } catch (e) {} }
           hud();
           say(L('playground', 'memoryWin') + ' (' + moves + ' ' + L('playground', 'moves').toLowerCase() + ')');
+          celebrate();
         } else say(matched + '/' + symbols.length + ' — ' + L('playground', 'memoryHint'));
       } else {
         lock = true;
@@ -1389,6 +1623,66 @@
     var ro = new ResizeObserver(function () { size(); idleReset(); });
     ro.observe(wrap);
     onCleanup(function () { stopTimer(); ro.disconnect(); document.removeEventListener('keydown', onKey); });
+  }
+
+  /* ---------- confetti celebration ---------- */
+  function celebrate() {
+    if (!animOn()) return;
+    var old = $('#confetti-canvas');
+    if (old) old.remove();
+    var cv = document.createElement('canvas');
+    cv.id = 'confetti-canvas';
+    cv.className = 'confetti-canvas';
+    cv.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(cv);
+    var ctx = cv.getContext && cv.getContext('2d');
+    if (!ctx) { cv.remove(); return; }
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = window.innerWidth || document.documentElement.clientWidth || 800;
+    var H = window.innerHeight || document.documentElement.clientHeight || 600;
+    cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    var cs = getComputedStyle(document.documentElement);
+    function themed(v, fb) { return (cs.getPropertyValue(v) || '').trim() || fb; }
+    var colors = [themed('--primary', '#ffd60a'), themed('--secondary', '#ff5a5f'), themed('--accent', '#5ec8ff'), themed('--text', '#f2efe6')];
+    var parts = [];
+    for (var i = 0; i < 90; i++) {
+      parts.push({
+        x: Math.random() * W, y: -20 - Math.random() * H * 0.35,
+        w: 6 + Math.random() * 7, h: 8 + Math.random() * 7,
+        vy: 2 + Math.random() * 2.8, vx: -1.4 + Math.random() * 2.8,
+        rot: Math.random() * Math.PI, vr: -0.12 + Math.random() * 0.24,
+        color: colors[i % colors.length], circle: Math.random() < 0.25, sway: Math.random() * Math.PI * 2
+      });
+    }
+    var frames = 0, dead = false;
+    var iv = setInterval(function () {
+      if (dead) return;
+      ctx.clearRect(0, 0, W, H);
+      frames++;
+      var alive = false;
+      parts.forEach(function (p) {
+        p.sway += 0.06;
+        p.x += p.vx + Math.sin(p.sway) * 0.9;
+        p.y += p.vy; p.rot += p.vr;
+        if (p.y < H + 30) alive = true;
+        ctx.save();
+        ctx.translate(p.x, p.y); ctx.rotate(p.rot);
+        ctx.fillStyle = p.color;
+        if (p.circle) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2, 0, 7); ctx.fill(); }
+        else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        ctx.restore();
+      });
+      if (!alive || frames > 130) cleanup();
+    }, 16);
+    var to = setTimeout(cleanup, 2800);
+    function cleanup() {
+      if (dead) return;
+      dead = true;
+      clearInterval(iv); clearTimeout(to);
+      if (cv.parentElement) cv.remove();
+    }
+    onCleanup(cleanup);
   }
 
   /* ---------- excuse generator ---------- */

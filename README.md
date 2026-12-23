@@ -22,6 +22,9 @@ A **backbencher-themed** multi-page developer portfolio (chalkboard dark mode, n
 | Gallery | `/gallery` | Polaroid wall with lightbox and an Instagram follow button |
 | Photos | `/photos` | **My memory box.** Every photo has a handwritten **memory note** pinned beside it, with date, place and a year filter. The 👓 specs button in the top bar opens it in a new tab |
 | Playground | `/playground` | **Tic-tac-toe vs Teacher** (easy/hard, scoreboard), **memory match** card game, **snake** (keyboard/swipe/buttons, best score), **doodle on my desk** (save as PNG), **paper-toss game** with wind and best score, **homework excuse generator** |
+| Quiz | `/quiz` | **Which backbencher are you?** — 6-question personality quiz (Coder / Gamer / Dreamer / Footballer) with progress bar, result card, traits, copy-result button and confetti |
+| Trophy Cabinet | `/achievements` | Achievement cards with rarity stamps (Legendary/Epic/Rare/Common), rarity filters and story pop-ups |
+| Bucket List | `/bucketlist` | Interactive checklist with progress bar — ticks save in the browser and visitors can add their own goals |
 | Contact | `/contact` | Email (copy button), **Instagram card**, socials and a paper-plane **note form** |
 | Reviews | `/reviews` | Off by default. Turn it on in the admin |
 | 404 | anything else | A detention slip |

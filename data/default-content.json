@@ -169,6 +169,36 @@
       "seoTitle": ""
     },
     {
+      "id": "quiz",
+      "label": "Quiz",
+      "slug": "quiz",
+      "enabled": true,
+      "inNav": true,
+      "emoji": "🎭",
+      "blurb": "Which backbencher are you? Six questions, one honest answer.",
+      "seoTitle": ""
+    },
+    {
+      "id": "achievements",
+      "label": "Trophy Cabinet",
+      "slug": "achievements",
+      "enabled": true,
+      "inNav": false,
+      "emoji": "🏆",
+      "blurb": "Trophies from the last bench — rare, epic and officially legendary.",
+      "seoTitle": ""
+    },
+    {
+      "id": "bucketlist",
+      "label": "Bucket List",
+      "slug": "bucketlist",
+      "enabled": true,
+      "inNav": false,
+      "emoji": "📝",
+      "blurb": "Things to do before I pass out. Tick them off with me.",
+      "seoTitle": ""
+    },
+    {
       "id": "testimonials",
       "label": "Reviews",
       "slug": "reviews",
@@ -910,6 +940,195 @@
       "Spider-man needed help. You understand."
     ]
   },
+  "quiz": {
+    "heading": "Which *backbencher* are you?",
+    "subheading": "Six honest questions. No cheating — the last bench knows.",
+    "note": "takes 30 seconds",
+    "startEmoji": "🎭",
+    "startTitle": "Find your backbencher type",
+    "startText": "Coder, gamer, dreamer or footballer? Answer like nobody's watching (the teacher is, but ignore him).",
+    "startButton": "Start the quiz",
+    "questions": [
+      {
+        "q": "Class is boring. You quietly…",
+        "options": [
+          { "label": "Open the laptop and code in secret 💻", "key": "coder" },
+          { "label": "Sketch a new game level in your notebook 🎮", "key": "gamer" },
+          { "label": "Stare out the window and dream up big plans ✨", "key": "dreamer" },
+          { "label": "Watch football highlights on your phone ⚽", "key": "footballer" }
+        ]
+      },
+      {
+        "q": "Pick a superpower for break time:",
+        "options": [
+          { "label": "Daydream any future into existence 🌠", "key": "dreamer" },
+          { "label": "Score a last-minute winner, every time ⚽", "key": "footballer" },
+          { "label": "Build any app instantly, bug-free 💻", "key": "coder" },
+          { "label": "Never lose a game, ever 🎮", "key": "gamer" }
+        ]
+      },
+      {
+        "q": "Your ideal Friday evening:",
+        "options": [
+          { "label": "Ranked matches with the squad 🎮", "key": "gamer" },
+          { "label": "Evening football with friends ⚽", "key": "footballer" },
+          { "label": "Shipping a side project nobody asked for 💻", "key": "coder" },
+          { "label": "Planning the future under the stars ✨", "key": "dreamer" }
+        ]
+      },
+      {
+        "q": "The teacher asks a question you don't know. You:",
+        "options": [
+          { "label": "Improvise with supreme confidence ✨", "key": "dreamer" },
+          { "label": "Bluff it like a striker through the defence ⚽", "key": "footballer" },
+          { "label": "Hear the code pattern in the question 💻", "key": "coder" },
+          { "label": "Calculate the odds of each guess 🎮", "key": "gamer" }
+        ]
+      },
+      {
+        "q": "Choose a desk essential:",
+        "options": [
+          { "label": "A controller, charged and ready 🎮", "key": "gamer" },
+          { "label": "A notebook full of startup ideas ✨", "key": "dreamer" },
+          { "label": "A mini football, always within reach ⚽", "key": "footballer" },
+          { "label": "A mechanical keyboard that clicks loudly 💻", "key": "coder" }
+        ]
+      },
+      {
+        "q": "Your dream notification:",
+        "options": [
+          { "label": "Match won 3–0. You scored twice ⚽", "key": "footballer" },
+          { "label": "Deployment successful 🚀", "key": "coder" },
+          { "label": "Your idea just went viral ✨", "key": "dreamer" },
+          { "label": "New global high score! 🏆", "key": "gamer" }
+        ]
+      }
+    ],
+    "results": [
+      {
+        "key": "coder",
+        "emoji": "💻",
+        "title": "The Silent Coder",
+        "tagline": "Ships code. Skips homework. In that order.",
+        "text": "While everyone copies notes, you're compiling life. You don't talk much — you just open the laptop and come back with something that works. The last bench is your office, and 'it works on my machine' is your motto.",
+        "traits": ["Fast builder", "Debugger at 2 AM", "Keyboard over chalk"]
+      },
+      {
+        "key": "gamer",
+        "emoji": "🎮",
+        "title": "The Last-Bench Gamer",
+        "tagline": "Every problem is just a level you haven't beaten yet.",
+        "text": "High scores are your report card. You turn everything into a game — including homework — and somehow still finish first. Lag is the only teacher you respect, and even that, only a little.",
+        "traits": ["Combo king", "Never rage-quits (much)", "Boss-level energy"]
+      },
+      {
+        "key": "dreamer",
+        "emoji": "✨",
+        "title": "The Big Dreamer",
+        "tagline": "Daydreaming today, building it tomorrow.",
+        "text": "Your notebook margins are full of plans bigger than the classroom. Teachers call it staring out the window; you call it research. Half your ideas sound impossible — until you ship them anyway.",
+        "traits": ["Idea machine", "Window-seat philosopher", "Future founder"]
+      },
+      {
+        "key": "footballer",
+        "emoji": "⚽",
+        "title": "The Match-Winner",
+        "tagline": "Last bench by seat. First place by heart.",
+        "text": "You were born for the last-minute winner. Discipline, heart, and a celebration your whole class can hear. Whether it's on the pitch or in life, you show up when it matters most. SIUUU!",
+        "traits": ["Weak-foot legend", "Team captain energy", "Never gives up"]
+      }
+    ]
+  },
+  "achievements": {
+    "heading": "My *trophy cabinet*",
+    "subheading": "Not medals from school. Trophies from building.",
+    "note": "tap a trophy for the story",
+    "items": [
+      {
+        "title": "Hello, World!",
+        "emoji": "👋",
+        "rarity": "common",
+        "year": "2023",
+        "text": "The first program. Two words on a screen, one huge feeling.",
+        "detail": "Every legend starts with two words on a screen. Mine printed 'Hello, World!' and I stared at it like it was a movie premiere. That tiny program had no idea what it was starting."
+      },
+      {
+        "title": "First Website Live",
+        "emoji": "🚀",
+        "rarity": "rare",
+        "year": "2024",
+        "text": "My first website, live on the internet for anyone to see.",
+        "detail": "It was ugly. It was slow. It was MINE, and it was on the actual internet. I refreshed it about four hundred times that day. Every builder remembers the exact moment their thing went live for the first time."
+      },
+      {
+        "title": "100 Commits Club",
+        "emoji": "📦",
+        "rarity": "rare",
+        "year": "2024",
+        "text": "One hundred commits. Half of them fixing the previous ninety-nine.",
+        "detail": "Commit messages went from 'fix bug' to 'fix the bug I fixed an hour ago' to 'final FINAL version'. Git history: the most honest diary I will ever write."
+      },
+      {
+        "title": "Bot That Actually Works",
+        "emoji": "🤖",
+        "rarity": "epic",
+        "year": "2025",
+        "text": "Built a Discord bot friends actually use every single day.",
+        "detail": "Most side projects die in a folder called 'new-final-v2'. This one escaped: real people use it daily, it has uptime, and yes — it has an error message I wrote at 1 AM that simply says 'nope'."
+      },
+      {
+        "title": "First Happy Client",
+        "emoji": "🤝",
+        "rarity": "epic",
+        "year": "2025",
+        "text": "Someone paid me for a website. And then said it was insane.",
+        "detail": "A creator trusted me with their channel's website and it shipped in two days. 'Looks insane' from a happy client beats any grade I ever got in school."
+      },
+      {
+        "title": "Shipped a Browser Game",
+        "emoji": "🎮",
+        "rarity": "epic",
+        "year": "2025",
+        "text": "A full game in the browser — physics, levels, the works.",
+        "detail": "It started as a doodle in a maths notebook during a very boring lesson. Months later it had custom physics and a leaderboard. Best homework detour ever."
+      },
+      {
+        "title": "Teacher Mode: Boss Key",
+        "emoji": "🕵️",
+        "rarity": "legendary",
+        "year": "2026",
+        "text": "Built this entire portfolio with a secret teacher mode. Press T.",
+        "detail": "This website hides behind boring physics notes at the press of one key. It has saved me more times than I can count — and honestly, building the hideout was more fun than most of the site."
+      },
+      {
+        "title": "Roll No. 04",
+        "emoji": "✨",
+        "rarity": "legendary",
+        "year": "2026",
+        "text": "Silent moves. Loud dreams. Officially number four now.",
+        "detail": "The roll number changed, the bench stayed the same. Number four. Still last bench, still building, still shipping — just with better branding."
+      }
+    ]
+  },
+  "bucketlist": {
+    "heading": "Before I *pass out*",
+    "subheading": "My last-bench bucket list. Tick them off with me.",
+    "note": "no homework on this list",
+    "items": [
+      { "text": "Finish this portfolio — and actually keep updating it", "done": true },
+      { "text": "Score a goal and celebrate like CR7 (SIUUU!)", "done": true },
+      { "text": "Build a Discord bot 100+ people use daily", "done": false },
+      { "text": "Ship a browser game with a global leaderboard", "done": false },
+      { "text": "Get a client from outside India", "done": false },
+      { "text": "Build a 3D website with Three.js", "done": false },
+      { "text": "Watch a match live in a stadium", "done": false },
+      { "text": "1000 GitHub commits in one year", "done": false },
+      { "text": "Build an app that earns while I sleep", "done": false },
+      { "text": "Speedrun a level without dying once", "done": false },
+      { "text": "Teach someone to code, from the last bench", "done": false },
+      { "text": "A desk setup with a second monitor", "done": false }
+    ]
+  },
   "testimonials": {
     "heading": "Notes from *classmates*",
     "subheading": "What people say about working with me.",
@@ -1058,6 +1277,29 @@
       "snakeHint": "tap Start, then arrows / WASD / swipe",
       "snakeOver": "Game over! Tap Start to play again 🎮",
       "snakeWin": "Board cleared! Absolute legend 🏆"
+    },
+    "quiz": {
+      "start": "Start the quiz",
+      "question": "Question",
+      "of": "of",
+      "resultTitle": "Your backbencher type is",
+      "retake": "Retake quiz",
+      "copyResult": "Copy my result",
+      "empty": "No questions yet. The teacher forgot to set homework."
+    },
+    "achievements": {
+      "all": "All",
+      "trophies": "trophies",
+      "tapHint": "tap a trophy to hear the story behind it 👆"
+    },
+    "bucketlist": {
+      "doneWord": "done",
+      "addPlaceholder": "Add your own goal… (type & hit Add)",
+      "add": "Add",
+      "reset": "Reset checklist",
+      "allDone": "ALL DONE! 🏆 Tick them off… wait, there is nothing left. Legend status achieved.",
+      "added": "Added to your list ✅",
+      "resetMsg": "Checklist reset. Fresh start, same bench 📝"
     },
     "contact": {
       "emailLabel": "Email",

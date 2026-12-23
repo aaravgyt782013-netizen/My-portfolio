@@ -666,6 +666,55 @@
       ] },
       labelPanel('playground')
     ] },
+    { id: 'quiz', page: 'quiz', label: 'Quiz (Backbencher Type)', icon: 'sparkles', panels: [
+      { title: 'Page header', path: 'quiz', fields: pageHead() },
+      { title: 'Quiz start screen', path: 'quiz', fields: [
+        { key: 'startEmoji', label: 'Start emoji' }, { key: 'startTitle', label: 'Title' },
+        { key: 'startText', label: 'Text', type: 'textarea', rows: 3 },
+        { key: 'startButton', label: 'Button text' }
+      ] },
+      { title: 'Questions', path: 'quiz', fields: [
+        { key: 'questions', type: 'list', itemLabel: 'Question', titleKey: 'q', newItem: { q: 'New question?', options: [{ label: 'Option one', key: 'coder' }] }, fields: [
+          { key: 'q', label: 'Question', full: true },
+          { key: 'options', label: 'Options (each one scores for a result)', type: 'list', itemLabel: 'Option', titleKey: 'label', newItem: { label: 'New option', key: 'coder' }, fields: [
+            { key: 'label', label: 'Option text' },
+            { key: 'key', label: 'Scores for', type: 'select', allowCustom: true, options: [{ value: 'coder', label: '💻 Coder' }, { value: 'gamer', label: '🎮 Gamer' }, { value: 'dreamer', label: '✨ Dreamer' }, { value: 'footballer', label: '⚽ Footballer' }] }
+          ] }
+        ] }
+      ] },
+      { title: 'Result types', path: 'quiz', fields: [
+        { key: 'results', type: 'list', itemLabel: 'Result', titleKey: 'title', subKey: 'key', newItem: { key: 'coder', emoji: '💻', title: 'New result', tagline: '', text: '', traits: [] }, fields: [
+          { key: 'key', label: 'Result key', type: 'select', allowCustom: true, options: [{ value: 'coder', label: '💻 Coder' }, { value: 'gamer', label: '🎮 Gamer' }, { value: 'dreamer', label: '✨ Dreamer' }, { value: 'footballer', label: '⚽ Footballer' }] },
+          { key: 'emoji', label: 'Emoji' }, { key: 'title', label: 'Title' }, { key: 'tagline', label: 'Tagline' },
+          { key: 'text', label: 'Description', type: 'textarea', rows: 4 },
+          { key: 'traits', label: 'Trait chips', type: 'tags', placeholder: 'Type a trait and press Enter' }
+        ] }
+      ] },
+      labelPanel('quiz')
+    ] },
+    { id: 'achievements', page: 'achievements', label: 'Trophy Cabinet', icon: 'trophy', panels: [
+      { title: 'Page header', path: 'achievements', fields: pageHead() },
+      { title: 'Trophies', path: 'achievements', fields: [
+        { key: 'items', type: 'list', itemLabel: 'Trophy', titleKey: 'title', subKey: 'rarity', newItem: { title: 'New trophy', emoji: '🏆', rarity: 'common', year: '', text: '', detail: '' }, fields: [
+          { key: 'title', label: 'Title' }, { key: 'emoji', label: 'Emoji' },
+          { key: 'rarity', label: 'Rarity', type: 'select', allowCustom: true, options: ['legendary', 'epic', 'rare', 'common'] },
+          { key: 'year', label: 'Year' },
+          { key: 'text', label: 'Short text (on card)', type: 'textarea', rows: 2 },
+          { key: 'detail', label: 'Story (in pop-up)', type: 'textarea', rows: 4 }
+        ] }
+      ] },
+      labelPanel('achievements')
+    ] },
+    { id: 'bucketlist', page: 'bucketlist', label: 'Bucket List', icon: 'clipboard-list', panels: [
+      { title: 'Page header', path: 'bucketlist', fields: pageHead() },
+      { title: 'Goals', path: 'bucketlist', fields: [
+        { key: 'items', type: 'list', itemLabel: 'Goal', titleKey: 'text', newItem: { text: 'A new goal', done: false }, fields: [
+          { key: 'text', label: 'Goal', full: true },
+          { key: 'done', label: 'Start ticked ✓', type: 'toggle', full: true }
+        ] }
+      ] },
+      labelPanel('bucketlist')
+    ] },
     { id: 'testimonials', page: 'testimonials', label: 'Reviews', icon: 'quote', intro: 'Turn this page on in Pages & Menu when you have reviews to show.', panels: [
       { title: 'Page header', path: 'testimonials', fields: pageHead() },
       { title: 'Reviews', path: 'testimonials', fields: [
@@ -901,7 +950,7 @@
   }
 
   function renderAllLabels(el) {
-    var names = { general: 'Global', home: 'Home page', about: 'About page', skills: 'Skills / report card', projects: 'Projects page', products: 'Store page', gallery: 'Gallery page', photos: 'Photos / memory box', playground: 'Playground page', contact: 'Contact page & form', footer: 'Footer', cmdk: 'Command menu (Ctrl+K)', terminal: 'Terminal' };
+    var names = { general: 'Global', home: 'Home page', about: 'About page', skills: 'Skills / report card', projects: 'Projects page', products: 'Store page', gallery: 'Gallery page', photos: 'Photos / memory box', playground: 'Playground page', quiz: 'Quiz page', achievements: 'Trophy Cabinet page', bucketlist: 'Bucket List page', contact: 'Contact page & form', footer: 'Footer', cmdk: 'Command menu (Ctrl+K)', terminal: 'Terminal' };
     Object.keys(state.labels || {}).forEach(function (g) {
       var panel = h('div', { class: 'panel' }, [h('h3', { text: names[g] || humanize(g) })]);
       panel.appendChild(labelFields(g));
