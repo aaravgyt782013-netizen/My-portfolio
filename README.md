@@ -21,7 +21,7 @@ A **backbencher-themed** multi-page developer portfolio (chalkboard dark mode, n
 | Journey | `/journey` | "My timetable": a timeline that fills as you scroll |
 | Gallery | `/gallery` | Polaroid wall with lightbox and an Instagram follow button |
 | Photos | `/photos` | **My memory box.** Every photo has a handwritten **memory note** pinned beside it, with date, place and a year filter. The 👓 specs button in the top bar opens it in a new tab |
-| Playground | `/playground` | **Doodle on my desk** (save as PNG), **paper-toss game** with wind and best score, **homework excuse generator** |
+| Playground | `/playground` | **Tic-tac-toe vs Teacher** (easy/hard, scoreboard), **memory match** card game, **snake** (keyboard/swipe/buttons, best score), **doodle on my desk** (save as PNG), **paper-toss game** with wind and best score, **homework excuse generator** |
 | Contact | `/contact` | Email (copy button), **Instagram card**, socials and a paper-plane **note form** |
 | Reviews | `/reviews` | Off by default. Turn it on in the admin |
 | 404 | anything else | A detention slip |

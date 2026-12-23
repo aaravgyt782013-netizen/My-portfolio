@@ -645,6 +645,19 @@
         { key: 'tossHit', label: 'Messages on a hit', type: 'tags' },
         { key: 'tossMiss', label: 'Messages on a miss', type: 'tags' }
       ] },
+      { title: 'Tic-tac-toe vs Teacher', path: 'playground', fields: [
+        { key: 'tttEnabled', label: 'Show tic-tac-toe', type: 'toggle', full: true },
+        { key: 'tttTitle', label: 'Title' }, { key: 'tttText', label: 'Text' }
+      ] },
+      { title: 'Memory match game', path: 'playground', fields: [
+        { key: 'memoryEnabled', label: 'Show memory match', type: 'toggle', full: true },
+        { key: 'memoryTitle', label: 'Title' }, { key: 'memoryText', label: 'Text' },
+        { key: 'memorySymbols', label: 'Card symbols (pairs)', type: 'tags', placeholder: 'Type an emoji/symbol and press Enter' }
+      ] },
+      { title: 'Snake game', path: 'playground', fields: [
+        { key: 'snakeEnabled', label: 'Show snake', type: 'toggle', full: true },
+        { key: 'snakeTitle', label: 'Title' }, { key: 'snakeText', label: 'Text' }
+      ] },
       { title: 'Homework excuse generator', path: 'playground', fields: [
         { key: 'excuseEnabled', label: 'Show excuse generator', type: 'toggle', full: true },
         { key: 'excuseTitle', label: 'Title' }, { key: 'excuseText', label: 'Text' },

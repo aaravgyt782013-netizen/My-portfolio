@@ -533,12 +533,33 @@
         '<div class="toss-wrap"><canvas id="toss"></canvas>' +
           '<div class="toss-hud mono"><span>' + esc(L('playground', 'score')) + ' <b id="toss-score">0</b></span><span>' + esc(L('playground', 'best')) + ' <b id="toss-best">0</b></span><span id="toss-wind"></span></div>' +
           '<div class="toss-msg hand" id="toss-msg">' + esc(L('playground', 'tossHint')) + '</div></div></article>' : '') +
+      (g.tttEnabled !== false ? '<article class="play-card reveal"><div class="pc-head"><h3>' + I.ui('layout-grid') + esc(g.tttTitle || 'Tic-tac-toe vs Teacher') + '</h3><p class="muted">' + esc(g.tttText || '') + '</p></div>' +
+        '<div class="ttt-hud mono"><span>' + esc(L('playground', 'you')) + ' × <b id="ttt-you">0</b></span><span>' + esc(L('playground', 'teacher')) + ' ○ <b id="ttt-cpu">0</b></span><span>' + esc(L('playground', 'draws')) + ' <b id="ttt-draws">0</b></span></div>' +
+        '<div class="ttt-board" id="ttt-board">' + [0, 1, 2, 3, 4, 5, 6, 7, 8].map(function (i) { return '<button type="button" class="ttt-cell" data-i="' + i + '" aria-label="Square ' + (i + 1) + '"></button>'; }).join('') + '</div>' +
+        '<div class="ttt-msg hand" id="ttt-msg" aria-live="polite">' + esc(L('playground', 'tttHint')) + '</div>' +
+        '<div class="play-tools"><button class="tool" id="ttt-diff" type="button"></button><span class="grow"></span><button class="tool primary" id="ttt-new" type="button">' + esc(L('playground', 'newRound')) + '</button></div></article>' : '') +
+      (g.memoryEnabled !== false ? '<article class="play-card reveal"><div class="pc-head"><h3>' + I.ui('brain') + esc(g.memoryTitle || 'Memory match') + '</h3><p class="muted">' + esc(g.memoryText || '') + '</p></div>' +
+        '<div class="mem-hud mono"><span>' + esc(L('playground', 'moves')) + ' <b id="mem-moves">0</b></span><span>' + esc(L('playground', 'pairs')) + ' <b id="mem-pairs">0/8</b></span><span>' + esc(L('playground', 'bestMoves')) + ' <b id="mem-best">—</b></span></div>' +
+        '<div class="mem-grid" id="mem-grid"></div>' +
+        '<div class="mem-msg hand" id="mem-msg" aria-live="polite">' + esc(L('playground', 'memoryHint')) + '</div>' +
+        '<div class="play-tools"><span class="grow"></span><button class="tool primary" id="mem-new" type="button">' + esc(L('playground', 'shuffleRestart')) + '</button></div></article>' : '') +
+      (g.snakeEnabled !== false ? '<article class="play-card wide reveal"><div class="pc-head"><h3>' + I.ui('gamepad-2') + esc(g.snakeTitle || 'Snake') + '</h3><p class="muted">' + esc(g.snakeText || '') + '</p></div>' +
+        '<div class="snake-wrap" id="snake-wrap"><canvas id="snake"></canvas>' +
+          '<div class="toss-hud mono"><span>' + esc(L('playground', 'score')) + ' <b id="snake-score">0</b></span><span>' + esc(L('playground', 'best')) + ' <b id="snake-best">0</b></span><span id="snake-state"></span></div>' +
+          '<div class="snake-msg hand" id="snake-msg">' + esc(L('playground', 'snakeHint')) + '</div></div>' +
+        '<div class="play-tools"><button class="tool primary" id="snake-toggle" type="button">' + esc(L('playground', 'start')) + '</button><span class="grow"></span>' +
+          '<div class="dpad" role="group" aria-label="Snake controls">' +
+            '<button type="button" class="tool dpad-up" data-dir="up" aria-label="Up">' + I.ui('chevron-up') + '</button>' +
+            '<button type="button" class="tool dpad-left" data-dir="left" aria-label="Left">' + I.ui('chevron-left') + '</button>' +
+            '<button type="button" class="tool dpad-right" data-dir="right" aria-label="Right">' + I.ui('chevron-right') + '</button>' +
+            '<button type="button" class="tool dpad-down" data-dir="down" aria-label="Down">' + I.ui('chevron-down') + '</button>' +
+          '</div></div></article>' : '') +
       (g.excuseEnabled && ex.length ? '<article class="play-card excuse-card reveal"><div class="pc-head"><h3>' + I.ui('dice-5') + esc(g.excuseTitle) + '</h3><p class="muted">' + esc(g.excuseText) + '</p></div>' +
         '<div class="excuse-stage"><div class="sticky-note c2 excuse hand" id="excuse"><span class="pin"></span><span id="excuse-text">' + esc(ex[0]) + '</span></div></div>' +
         '<button class="btn btn-primary magnetic" id="excuse-btn" type="button">' + I.ui('shuffle') + esc(g.excuseButton) + '</button></article>' : '') +
       '</div></div></section>';
   };
-  M.playground = function () { startDoodle(); startToss(); startExcuses(); };
+  M.playground = function () { startDoodle(); startToss(); startTtt(); startMemory(); startSnake(); startExcuses(); };
 
   /* ---------- REVIEWS ---------- */
   P.testimonials = function () {
@@ -1019,6 +1040,355 @@
     size(); reset(true);
     var ro = new ResizeObserver(function () { size(); if (state !== 'flying') reset(true); }); ro.observe(cv.parentElement);
     onCleanup(function () { ro.disconnect(); cancelAnimationFrame(raf); clearTimeout(msgT); });
+  }
+
+  /* ---------- tic-tac-toe vs teacher ---------- */
+  function startTtt() {
+    var boardEl = $('#ttt-board');
+    if (!boardEl) return;
+    var cells = $$('.ttt-cell', boardEl);
+    var msgEl = $('#ttt-msg'), diffBtn = $('#ttt-diff');
+    var LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+    var board = ['', '', '', '', '', '', '', '', ''];
+    var over = false, busy = false, hard = false, round = 0, timer = 0;
+    var score = { you: 0, cpu: 0, draws: 0 };
+    try {
+      var saved = JSON.parse(localStorage.getItem('pf-ttt') || 'null');
+      if (saved) { score = { you: +saved.you || 0, cpu: +saved.cpu || 0, draws: +saved.draws || 0 }; hard = !!saved.hard; }
+    } catch (e) {}
+    function saveScore() { try { localStorage.setItem('pf-ttt', JSON.stringify({ you: score.you, cpu: score.cpu, draws: score.draws, hard: hard })); } catch (e) {} }
+    function winnerOf(b) {
+      for (var i = 0; i < LINES.length; i++) {
+        var ln = LINES[i];
+        if (b[ln[0]] && b[ln[0]] === b[ln[1]] && b[ln[1]] === b[ln[2]]) return { who: b[ln[0]], line: ln };
+      }
+      return b.indexOf('') === -1 ? { who: 'draw', line: [] } : null;
+    }
+    function openCells(b) { var out = []; for (var i = 0; i < 9; i++) if (!b[i]) out.push(i); return out; }
+    function completingMove(b, who) {
+      for (var i = 0; i < LINES.length; i++) {
+        var ln = LINES[i], mine = 0, empty = -1;
+        for (var j = 0; j < 3; j++) { if (b[ln[j]] === who) mine++; else if (!b[ln[j]]) empty = ln[j]; }
+        if (mine === 2 && empty !== -1) return empty;
+      }
+      return -1;
+    }
+    function teacherPick() {
+      var open = openCells(board);
+      if (!open.length) return -1;
+      var pick = function (list) { return list[Math.floor(Math.random() * list.length)]; };
+      if (!hard && Math.random() < 0.4) return pick(open); // easy: teacher is daydreaming
+      var win = completingMove(board, 'O'); if (win !== -1) return win;
+      var block = completingMove(board, 'X'); if (block !== -1) return block;
+      if (!board[4]) return 4;
+      var corners = [0, 2, 6, 8].filter(function (i) { return !board[i]; });
+      return corners.length ? pick(corners) : pick(open);
+    }
+    function say(t) {
+      if (!msgEl) return;
+      msgEl.textContent = t;
+      msgEl.classList.remove('pop'); void msgEl.offsetWidth; msgEl.classList.add('pop');
+    }
+    function render(winLine) {
+      cells.forEach(function (c, i) {
+        var v = board[i], inLine = winLine && winLine.indexOf(i) !== -1;
+        c.textContent = v === 'X' ? '×' : v === 'O' ? '○' : '';
+        c.classList.toggle('x', v === 'X');
+        c.classList.toggle('o', v === 'O');
+        c.classList.toggle('win', !!inLine);
+        c.disabled = over || busy || !!v;
+        c.setAttribute('aria-label', 'Square ' + (i + 1) + (v ? ': ' + (v === 'X' ? 'you' : 'teacher') : ''));
+      });
+      var yEl = $('#ttt-you'), cEl = $('#ttt-cpu'), dEl = $('#ttt-draws');
+      if (yEl) yEl.textContent = score.you;
+      if (cEl) cEl.textContent = score.cpu;
+      if (dEl) dEl.textContent = score.draws;
+    }
+    function finish(res) {
+      over = true; busy = false;
+      if (res.who === 'X') { score.you++; say(L('playground', 'tttWin')); }
+      else if (res.who === 'O') { score.cpu++; say(L('playground', 'tttLose')); }
+      else { score.draws++; say(L('playground', 'tttDraw')); }
+      saveScore(); render(res.line);
+    }
+    function teacherTurn() {
+      if (over) return;
+      var idx = teacherPick();
+      if (idx === -1) return;
+      board[idx] = 'O'; busy = false;
+      var res = winnerOf(board);
+      if (res) finish(res);
+      else { render(); say(L('playground', 'tttHint')); }
+    }
+    function newRound() {
+      clearTimeout(timer);
+      board = ['', '', '', '', '', '', '', '', ''];
+      over = false; busy = false; round++;
+      render(); say(L('playground', 'tttHint'));
+      if (round % 2 === 0) { // teacher starts every second round
+        busy = true; render();
+        timer = setTimeout(teacherTurn, animOn() ? 400 : 60);
+      }
+    }
+    cells.forEach(function (c, i) {
+      c.addEventListener('click', function () {
+        if (over || busy || board[i]) return;
+        board[i] = 'X';
+        var res = winnerOf(board);
+        if (res) { finish(res); return; }
+        busy = true; render();
+        timer = setTimeout(teacherTurn, animOn() ? 380 : 60);
+      });
+    });
+    function diffLabel() { if (diffBtn) diffBtn.textContent = L('playground', 'teacher') + ': ' + (hard ? L('playground', 'hard') : L('playground', 'easy')); }
+    if (diffBtn) diffBtn.addEventListener('click', function () { hard = !hard; diffLabel(); saveScore(); });
+    var newBtn = $('#ttt-new');
+    if (newBtn) newBtn.addEventListener('click', newRound);
+    diffLabel(); render(); say(L('playground', 'tttHint'));
+    onCleanup(function () { clearTimeout(timer); });
+  }
+
+  /* ---------- memory match ---------- */
+  function startMemory() {
+    var grid = $('#mem-grid');
+    if (!grid) return;
+    var g = C.playground || {};
+    var symbols = [], seen = {};
+    (g.memorySymbols || []).forEach(function (s) { s = String(s || '').trim(); if (s && !seen[s]) { seen[s] = 1; symbols.push(s); } });
+    if (symbols.length < 2) symbols = ['🎒', '✏️', '📚', '⚽', '🎮', '🍕', '🔔', '☕'];
+    symbols = symbols.slice(0, 8);
+    var msgEl = $('#mem-msg');
+    var deck = [], firstBtn = null, firstIdx = -1, lock = false, moves = 0, matched = 0, timer = 0, best = null;
+    try { var b = Number(localStorage.getItem('pf-memory-best')); if (b > 0) best = b; } catch (e) {}
+    function say(t) { if (msgEl) msgEl.textContent = t; }
+    function hud() {
+      var mEl = $('#mem-moves'), pEl = $('#mem-pairs'), bEl = $('#mem-best');
+      if (mEl) mEl.textContent = moves;
+      if (pEl) pEl.textContent = matched + '/' + symbols.length;
+      if (bEl) bEl.textContent = best ? best : '—';
+    }
+    function shuffled(arr) {
+      var a = arr.slice();
+      for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+      return a;
+    }
+    function flip(btn, idx) {
+      if (lock || btn.classList.contains('flipped') || btn.classList.contains('matched')) return;
+      btn.classList.add('flipped');
+      btn.setAttribute('aria-label', 'Card ' + (idx + 1) + ': ' + deck[idx]);
+      if (firstIdx === -1) { firstIdx = idx; firstBtn = btn; return; }
+      moves++; hud();
+      if (deck[firstIdx] === deck[idx]) {
+        matched++;
+        [firstBtn, btn].forEach(function (x) { x.classList.add('matched'); x.disabled = true; });
+        firstIdx = -1; firstBtn = null; hud();
+        if (matched === symbols.length) {
+          if (!best || moves < best) { best = moves; try { localStorage.setItem('pf-memory-best', String(best)); } catch (e) {} }
+          hud();
+          say(L('playground', 'memoryWin') + ' (' + moves + ' ' + L('playground', 'moves').toLowerCase() + ')');
+        } else say(matched + '/' + symbols.length + ' — ' + L('playground', 'memoryHint'));
+      } else {
+        lock = true;
+        var aBtn = firstBtn, bBtn = btn, aIdx = firstIdx;
+        firstIdx = -1; firstBtn = null;
+        timer = setTimeout(function () {
+          [aBtn, bBtn].forEach(function (x, n) { x.classList.remove('flipped'); x.setAttribute('aria-label', 'Card ' + ((n === 0 ? aIdx : idx) + 1)); });
+          lock = false;
+        }, animOn() ? 650 : 150);
+      }
+    }
+    function newGame() {
+      clearTimeout(timer);
+      deck = shuffled(symbols.concat(symbols));
+      firstBtn = null; firstIdx = -1; lock = false; moves = 0; matched = 0;
+      grid.innerHTML = '';
+      deck.forEach(function (sym, i) {
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'mem-card';
+        b.setAttribute('aria-label', 'Card ' + (i + 1));
+        b.innerHTML = '<span class="mem-inner"><span class="mem-face mem-back hand">?</span><span class="mem-face mem-front">' + esc(sym) + '</span></span>';
+        b.addEventListener('click', function () { flip(b, i); });
+        grid.appendChild(b);
+      });
+      hud(); say(L('playground', 'memoryHint'));
+    }
+    var newBtn = $('#mem-new');
+    if (newBtn) newBtn.addEventListener('click', newGame);
+    newGame();
+    onCleanup(function () { clearTimeout(timer); });
+  }
+
+  /* ---------- snake (blackboard edition) ---------- */
+  function startSnake() {
+    var cv = $('#snake'), wrap = $('#snake-wrap');
+    if (!cv || !wrap) return;
+    var ctx = cv.getContext && cv.getContext('2d');
+    if (!ctx) return;
+    var dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var W = 0, H = 0, cols = 24, rows = 16;
+    var snake = [], dir = { x: 1, y: 0 }, pending = null, food = { x: 5, y: 5 };
+    var score = 0, best = 0, running = false, paused = false, over = false, timer = 0, touchStart = null;
+    try { best = Number(localStorage.getItem('pf-snake-best')) || 0; } catch (e) {}
+    var scoreEl = $('#snake-score'), bestEl = $('#snake-best'), stateEl = $('#snake-state'), msgEl = $('#snake-msg'), toggleBtn = $('#snake-toggle');
+    var cs = getComputedStyle(document.documentElement);
+    function col(v, fb) { return (cs.getPropertyValue(v) || '').trim() || fb; }
+    function say(t) { if (msgEl) msgEl.textContent = t; }
+    function hud() {
+      if (scoreEl) scoreEl.textContent = score;
+      if (bestEl) bestEl.textContent = best;
+      if (stateEl) stateEl.textContent = paused ? L('playground', 'paused') : running ? L('playground', 'playing') : '';
+      if (toggleBtn) toggleBtn.textContent = over ? L('playground', 'start') : paused ? L('playground', 'resume') : running ? L('playground', 'pause') : L('playground', 'start');
+    }
+    function speed() { return Math.max(70, 150 - Math.floor(score / 3) * 10); }
+    function stopTimer() { if (timer) { clearInterval(timer); timer = 0; } }
+    function startTimer() { stopTimer(); timer = setInterval(step, speed()); }
+    function size() {
+      var r = wrap.getBoundingClientRect();
+      W = Math.max(180, r.width); H = Math.max(160, r.height);
+      cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cols = Math.max(16, Math.min(32, Math.round(W / 22)));
+      rows = Math.max(12, Math.min(22, Math.round(H / 22)));
+    }
+    function placeFood() {
+      if (snake.length >= cols * rows) { endGame(true); return; }
+      var spot, guard = 0;
+      do {
+        spot = { x: Math.floor(Math.random() * cols), y: Math.floor(Math.random() * rows) };
+        guard++;
+      } while (snake.some(function (s) { return s.x === spot.x && s.y === spot.y; }) && guard < 500);
+      food = spot;
+    }
+    function idleReset() {
+      stopTimer();
+      running = false; paused = false; over = false; score = 0; pending = null;
+      dir = { x: 1, y: 0 };
+      var cx = Math.floor(cols / 2), cy = Math.floor(rows / 2);
+      snake = [{ x: cx, y: cy }, { x: cx - 1, y: cy }, { x: cx - 2, y: cy }, { x: cx - 3, y: cy }];
+      placeFood(); hud(); draw();
+    }
+    function drawCell(x, y, fill, rad) {
+      var cw = W / cols, ch = H / rows;
+      ctx.fillStyle = fill;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(x * cw + 1.5, y * ch + 1.5, cw - 3, ch - 3, rad || 4);
+      else ctx.rect(x * cw + 1.5, y * ch + 1.5, cw - 3, ch - 3);
+      ctx.fill();
+    }
+    function draw() {
+      if (!W || !H) return;
+      var cw = W / cols, ch = H / rows;
+      var text = col('--text', '#eee'), muted = col('--muted', '#999'), primary = col('--primary', '#ffd60a'), sec = col('--secondary', '#ff5a5f');
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = muted; ctx.globalAlpha = .22; // chalk grid dots
+      for (var gx = 1; gx < cols; gx++) for (var gy = 1; gy < rows; gy++) { ctx.beginPath(); ctx.arc(gx * cw, gy * ch, 1.1, 0, 7); ctx.fill(); }
+      ctx.globalAlpha = 1;
+      // chalk stick (food): a tilted little rounded rect with a dust puff
+      ctx.save();
+      ctx.translate(food.x * cw + cw / 2, food.y * ch + ch / 2);
+      ctx.rotate(-0.6);
+      ctx.fillStyle = primary;
+      ctx.beginPath();
+      if (ctx.roundRect) ctx.roundRect(-cw * .38, -ch * .16, cw * .76, ch * .32, Math.min(4, ch * .16));
+      else ctx.rect(-cw * .38, -ch * .16, cw * .76, ch * .32);
+      ctx.fill();
+      ctx.restore();
+      // snake: head first, fading to the tail
+      snake.forEach(function (seg, i) {
+        var fade = snake.length > 1 ? 1 - (i / snake.length) * .45 : 1;
+        ctx.globalAlpha = fade;
+        drawCell(seg.x, seg.y, i === 0 ? primary : sec, i === 0 ? 6 : 5);
+        ctx.globalAlpha = 1;
+        if (i === 0) {
+          var hx = seg.x * cw + cw / 2, hy = seg.y * ch + ch / 2;
+          var ex = dir.x * cw * .16, ey = dir.y * ch * .16, px = -dir.y * cw * .17, py = -dir.x * ch * .17;
+          ctx.fillStyle = '#1c1c1e';
+          [[ex + px, ey + py], [ex - px, ey - py]].forEach(function (o) { ctx.beginPath(); ctx.arc(hx + o[0], hy + o[1], Math.max(1.4, cw * .07), 0, 7); ctx.fill(); });
+          ctx.fillStyle = text; ctx.globalAlpha = .85;
+          ctx.beginPath(); ctx.arc(hx + dir.x * cw * .45, hy + dir.y * ch * .45, Math.max(1.1, cw * .06), 0, 7); ctx.fill();
+          ctx.globalAlpha = 1;
+        }
+      });
+    }
+    function endGame(won) {
+      stopTimer(); over = true; running = false; paused = false;
+      hud(); draw();
+      say(won ? L('playground', 'snakeWin') : L('playground', 'snakeOver'));
+    }
+    function step() {
+      if (!running || paused || over) return;
+      if (pending && !(pending.x === -dir.x && pending.y === -dir.y)) dir = pending;
+      pending = null;
+      var head = { x: snake[0].x + dir.x, y: snake[0].y + dir.y };
+      var eating = head.x === food.x && head.y === food.y;
+      var body = eating ? snake : snake.slice(0, -1);
+      if (head.x < 0 || head.y < 0 || head.x >= cols || head.y >= rows || body.some(function (s) { return s.x === head.x && s.y === head.y; })) { endGame(false); return; }
+      snake.unshift(head);
+      if (eating) {
+        score++;
+        if (score > best) { best = score; try { localStorage.setItem('pf-snake-best', String(best)); } catch (e) {} }
+        placeFood(); hud();
+        if (!over) startTimer(); // speed up as it grows
+      } else snake.pop();
+      draw();
+    }
+    function setDir(x, y) {
+      if (!running || paused || over) return;
+      if (snake.length > 1 && x === -dir.x && y === -dir.y) return;
+      pending = { x: x, y: y };
+    }
+    function startGame() {
+      idleReset();
+      running = true; paused = false; over = false;
+      hud(); draw(); startTimer();
+      say(L('playground', 'playing'));
+    }
+    function toggle() {
+      if (over || !running) { startGame(); return; }
+      if (paused) { paused = false; startTimer(); }
+      else { paused = true; stopTimer(); }
+      hud(); draw();
+      say(paused ? L('playground', 'paused') : L('playground', 'playing'));
+    }
+    var DIRS = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+    if (toggleBtn) toggleBtn.addEventListener('click', toggle);
+    $$('.dpad [data-dir]', wrap.parentElement || document).forEach(function (b) {
+      b.addEventListener('click', function () {
+        var d = DIRS[b.dataset.dir];
+        if (!d) return;
+        if (!running || over) startGame();
+        else if (paused) { paused = false; startTimer(); hud(); }
+        setDir(d[0], d[1]);
+      });
+    });
+    var KEYS = {
+      ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0],
+      w: [0, -1], s: [0, 1], a: [-1, 0], d: [1, 0],
+      W: [0, -1], S: [0, 1], A: [-1, 0], D: [1, 0]
+    };
+    function onKey(e) {
+      if (!running || paused || over) return;
+      var d = KEYS[e.key];
+      if (!d) return;
+      var tag = (e.target && e.target.tagName) || '';
+      if (/^(INPUT|TEXTAREA|SELECT)$/.test(tag)) return;
+      e.preventDefault();
+      setDir(d[0], d[1]);
+    }
+    document.addEventListener('keydown', onKey);
+    cv.addEventListener('pointerdown', function (e) { touchStart = { x: e.clientX, y: e.clientY }; });
+    cv.addEventListener('pointerup', function (e) {
+      if (!touchStart || !running || paused || over) { touchStart = null; return; }
+      var dx = e.clientX - touchStart.x, dy = e.clientY - touchStart.y;
+      touchStart = null;
+      if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+      if (Math.abs(dx) > Math.abs(dy)) setDir(dx > 0 ? 1 : -1, 0);
+      else setDir(0, dy > 0 ? 1 : -1);
+    });
+    size(); idleReset(); hud();
+    var ro = new ResizeObserver(function () { size(); idleReset(); });
+    ro.observe(wrap);
+    onCleanup(function () { stopTimer(); ro.disconnect(); document.removeEventListener('keydown', onKey); });
   }
 
   /* ---------- excuse generator ---------- */

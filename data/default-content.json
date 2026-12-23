@@ -16,7 +16,7 @@
     "showAdminLink": false,
     "preloader": true,
     "preloaderLines": [
-      "teacher: roll no. 07?",
+      "teacher: roll no. 04?",
       "aarav: present sir 🙋",
       "sneaking to the last bench ........ ok",
       "opening laptop under the desk ..... ok",
@@ -165,7 +165,7 @@
       "enabled": true,
       "inNav": true,
       "emoji": "🎮",
-      "blurb": "Doodle on my desk, toss paper balls, get homework excuses.",
+      "blurb": "Tic-tac-toe vs Teacher, memory match, snake, paper toss and more backbench games.",
       "seoTitle": ""
     },
     {
@@ -380,7 +380,7 @@
         },
         {
           "label": "Roll no.",
-          "value": "07 (CR7, obviously)"
+          "value": "04 (number four, obviously)"
         },
         {
           "label": "Class",
@@ -503,7 +503,7 @@
     "reportTitle": "Progress Report",
     "term": "Session 2026",
     "student": "Aarav",
-    "rollNo": "07",
+    "rollNo": "04",
     "resultStamp": "PROMOTED ✓",
     "overallRemark": "Talks less, ships more. Distracts the whole class with cool projects. Please don't change.",
     "teacherSign": "Class Teacher",
@@ -874,6 +874,25 @@
       "Try again, legend",
       "Miss! Detention for you."
     ],
+    "tttEnabled": true,
+    "tttTitle": "Tic-tac-toe vs Teacher",
+    "tttText": "You are ×. Teacher is ○. Get three in a row before he catches you bunking.",
+    "memoryEnabled": true,
+    "memoryTitle": "Memory match",
+    "memoryText": "Flip two cards at a time. Match every pair in as few moves as you can.",
+    "memorySymbols": [
+      "🎒",
+      "✏️",
+      "📚",
+      "⚽",
+      "🎮",
+      "🍕",
+      "🔔",
+      "☕"
+    ],
+    "snakeEnabled": true,
+    "snakeTitle": "Snake — blackboard edition",
+    "snakeText": "Eat the chalk sticks, grow long, don't bite yourself. Arrow keys, WASD, swipe, or the buttons below.",
     "excuseEnabled": true,
     "excuseTitle": "Homework excuse generator",
     "excuseText": "Tested on real teachers. Results may vary.",
@@ -1014,7 +1033,31 @@
       "best": "Best",
       "fan": "Fan",
       "tossHint": "pull the ball back & let go ↗",
-      "drawHere": "✎ draw here"
+      "drawHere": "✎ draw here",
+      "you": "You",
+      "teacher": "Teacher",
+      "draws": "Draws",
+      "easy": "Easy",
+      "hard": "Hard",
+      "newRound": "New round",
+      "tttHint": "your turn — tap a square ×",
+      "tttWin": "You win! Teacher is speechless 😏",
+      "tttLose": "Teacher wins. Detention! 📝",
+      "tttDraw": "Draw! Nobody bunked today.",
+      "moves": "Moves",
+      "pairs": "Pairs",
+      "bestMoves": "Best",
+      "shuffleRestart": "Shuffle & restart",
+      "memoryHint": "flip two cards and find a match 👀",
+      "memoryWin": "All matched! Memory of a topper 🏆",
+      "start": "Start",
+      "pause": "Pause",
+      "resume": "Resume",
+      "playing": "playing…",
+      "paused": "paused",
+      "snakeHint": "tap Start, then arrows / WASD / swipe",
+      "snakeOver": "Game over! Tap Start to play again 🎮",
+      "snakeWin": "Board cleared! Absolute legend 🏆"
     },
     "contact": {
       "emailLabel": "Email",
