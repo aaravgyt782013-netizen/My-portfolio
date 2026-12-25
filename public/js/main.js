@@ -423,6 +423,66 @@
       }).join('') + '</div></div></section>';
   };
 
+  /* ---------- AARAVUNE (music app) ---------- */
+  P.aaravune = function () {
+    var a = C.aaravune || {};
+    var feats = a.features || [], steps = a.steps || [], stats = (a.stats || []).filter(function (s) { return s.value !== ''; }), badges = (a.badges || []).filter(Boolean);
+    var hero = '<section class="app-hero reveal">' +
+      '<div class="app-icon-wrap">' +
+        '<figure class="polaroid app-icon" style="--r:-2deg"><span class="tape"></span>' +
+          (a.logo ? img(a.logo, a.appName || 'Aaravune', 'loading="eager"') : '<div class="ph-empty">' + I.ui('music') + '</div>') +
+          '<figcaption class="hand">' + esc(L('aaravune', 'logoCaption')) + '</figcaption></figure>' +
+        (C.theme.doodles ? '<span class="app-star">' + D.star + '</span><span class="app-note hand">press play 🎧</span>' : '') +
+      '</div>' +
+      '<div class="app-info">' +
+        '<div class="app-badges">' + badges.map(function (b) { return '<span class="sticker">' + esc(b) + '</span>'; }).join('') + '</div>' +
+        '<h2 class="app-name">' + esc(a.appName || 'Aaravune') + '</h2>' +
+        (a.tagline ? '<p class="app-tagline hand">' + md(a.tagline) + '</p>' : '') +
+        (a.description ? '<div class="app-desc">' + paragraphs(a.description) + '</div>' : '') +
+        '<div class="app-actions">' +
+          (a.githubUrl ? '<a class="btn btn-ghost magnetic" ' + href(a.githubUrl) + '>' + I.brand('github') + esc(L('aaravune', 'githubButton')) + '</a>' : '') +
+          (a.discordUrl ? '<a class="btn btn-ghost magnetic" ' + href(a.discordUrl) + '>' + I.brand('discord') + esc(L('aaravune', 'discordButton')) + '</a>' : '') +
+        '</div>' +
+      '</div>' +
+    '</section>';
+    var out = hero;
+    var dls = (a.downloads || []).filter(function (x) { return x && x.url; });
+    if (dls.length) {
+      out += '<div class="sub-head reveal" id="download"><h2>' + esc(a.downloadsTitle || 'Download') + '</h2>' + (a.downloadsText ? '<p class="muted">' + esc(a.downloadsText) + '</p>' : '') + '</div>' +
+        '<div class="dl-grid">' + dls.map(function (x, i) {
+          return '<article class="dl-card reveal dl-' + esc(x.platform || 'other') + '" style="--r:' + rot(i + 5, .6) + 'deg"><span class="dl-ic">' + I.ui(x.icon || 'download') + '</span>' +
+            '<div class="dl-txt"><small class="mono">' + esc(x.title || '') + '</small><h3>' + esc(x.text || '') + '</h3></div>' +
+            '<a class="btn btn-primary magnetic dl-btn" ' + href(x.url) + ' download>' + I.ui('download') + esc(x.button || 'Download') + '</a></article>';
+        }).join('') + '</div>';
+    }
+    if (stats.length) {
+      out += '<div class="stat-row reveal">' + stats.map(function (s) { return '<div class="stat"><strong class="countup" data-v="' + esc(s.value) + '">' + esc(s.value) + '</strong><span class="hand">' + esc(s.label) + '</span></div>'; }).join('') + '</div>';
+    }
+    if (feats.length) {
+      out += '<div class="sub-head reveal"><h2>' + esc(L('aaravune', 'featuresTitle')) + '</h2></div>' +
+        '<div class="index-grid">' + feats.map(function (it, i) {
+          return '<article class="index-card reveal" style="--r:' + rot(i, .4) + 'deg"><span class="ic-num mono">#' + pad(i + 1) + '</span>' +
+            '<span class="ic-icon">' + I.ui(it.icon || 'music') + '</span><h3>' + esc(it.title) + '</h3><p>' + esc(it.description) + '</p></article>';
+        }).join('') + '</div>';
+    }
+    if (steps.length) {
+      out += '<div class="sub-head reveal"><h2>' + esc(L('aaravune', 'stepsTitle')) + '</h2></div>' +
+        '<div class="index-grid">' + steps.map(function (it, i) {
+          return '<article class="index-card reveal" style="--r:' + rot(i + 2, .4) + 'deg"><span class="ic-num mono">step ' + pad(i + 1) + '</span>' +
+            '<span class="ic-icon">' + I.ui('check') + '</span><h3>' + esc(it.title) + '</h3><p>' + esc(it.text) + '</p></article>';
+        }).join('') + '</div>';
+    }
+    if (a.discordUrl) {
+      out += '<section class="block"><div class="cta-note app-discord reveal"><span class="pin"></span>' +
+        '<span class="app-discord-ic">' + I.brand('discord') + '</span>' +
+        '<h2>' + md(a.discordHeading || 'Stuck? *Come ask us.*') + '</h2>' +
+        (a.discordText ? '<p class="hand">' + esc(a.discordText) + '</p>' : '') +
+        '<a class="btn btn-primary magnetic" ' + href(a.discordUrl) + '>' + I.brand('discord') + esc(L('aaravune', 'discordButton')) + '</a>' +
+        '<span class="cta-plane">' + D.plane + '</span></div></section>';
+    }
+    return '<section class="page"><div class="container">' + pageHead('aaravune', a) + out + '</div></section>';
+  };
+
   /* ---------- JOURNEY (timetable) ---------- */
   P.experience = function () {
     var e = C.experience || {}, items = e.items || [];
@@ -564,6 +624,8 @@
             '<button class="icon-btn" id="copy-email" type="button" aria-label="Copy email">' + I.ui('copy') + '</button></div>' : '') +
           (c.instagramEnabled && c.instagramUrl ? '<a class="insta-card reveal" ' + href(c.instagramUrl) + '><span class="ig-ic">' + I.brand('instagram') + '</span>' +
             '<div class="ic-txt"><b>' + esc(c.instagramHandle) + '</b><p>' + esc(c.instagramText) + '</p></div><span class="ig-btn">' + esc(c.instagramButton) + I.ui('arrow-up-right') + '</span></a>' : '') +
+          (c.discordEnabled && c.discordUrl ? '<a class="discord-card reveal" ' + href(c.discordUrl) + '><span class="ig-ic dc-ic">' + I.brand('discord') + '</span>' +
+            '<div class="ic-txt"><small class="mono dc-k">' + esc(L('contact', 'discordLabel')) + '</small><b>' + esc(c.discordTitle) + '</b><p>' + esc(c.discordText) + '</p></div><span class="ig-btn">' + esc(c.discordButton) + I.ui('arrow-up-right') + '</span></a>' : '') +
           info.map(function (x) {
             var icon = x[0] === 'whatsapp' ? I.brand('whatsapp') : I.ui(x[0]);
             var inner = '<span class="ii">' + icon + '</span><div class="ic-txt"><small class="mono">' + esc(x[1]) + '</small><b>' + esc(x[2]) + '</b></div>' + (x[3] ? '<span class="go">' + I.ui('arrow-up-right') + '</span>' : '');
@@ -795,7 +857,7 @@
     var pagesTxt = function () { return pageList().map(function (p) { return (p.slug || 'home') + '/'; }).join('  '); };
     var builtins = {
       help: function () {
-        var cmds = ['whoami', 'about', 'skills', 'projects', 'socials', 'contact', 'ls', 'excuse', 'teacher', 'theme', 'date', 'clear'].concat(Object.keys(custom));
+        var cmds = ['whoami', 'about', 'skills', 'projects', 'aaravune', 'socials', 'contact', 'ls', 'excuse', 'teacher', 'theme', 'date', 'clear'].concat(Object.keys(custom));
         var rows = [];
         for (var i = 0; i < cmds.length; i += 3) rows.push('  ' + cmds.slice(i, i + 3).map(function (c) { return (c + '             ').slice(0, 13); }).join(''));
         return 'available commands:\n' + rows.join('\n') + '\n  cd <page>    → go to a page (e.g. cd projects)\n  open <name>  → open a social link';
@@ -805,7 +867,8 @@
       skills: function () { return ((C.skills && C.skills.items) || []).map(function (s) { return s.name + ' (' + gradeFor(s.level) + ')'; }).join(' · '); },
       projects: function () { return ((C.projects && C.projects.items) || []).map(function (p, i) { return '  [' + (i + 1) + '] ' + p.title + (p.year ? ' (' + p.year + ')' : ''); }).join('\n') + '\n→ type "cd projects" to see them'; },
       socials: function () { return { html: (C.socials || []).filter(function (s) { return s.url; }).map(function (s) { return '  ' + esc(s.label || s.platform) + ': <a ' + href(s.url) + '>' + esc(s.url.replace(/^https?:\/\/(www\.)?|^mailto:/, '')) + '</a>'; }).join('\n') }; },
-      contact: function () { var c = C.contact || {}; return { html: 'email: <a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' + (c.instagramHandle ? '\ninstagram: <a ' + href(c.instagramUrl) + '>' + esc(c.instagramHandle) + '</a>' : '') + (c.location ? '\nlocation: ' + esc(c.location) : '') }; },
+      contact: function () { var c = C.contact || {}; return { html: 'email: <a href="mailto:' + esc(c.email) + '">' + esc(c.email) + '</a>' + (c.instagramHandle ? '\ninstagram: <a ' + href(c.instagramUrl) + '>' + esc(c.instagramHandle) + '</a>' : '') + (c.discordUrl ? '\ndiscord: <a ' + href(c.discordUrl) + '>' + esc(c.discordTitle || 'Discord') + '</a>' : '') + (c.location ? '\nlocation: ' + esc(c.location) : '') }; },
+      aaravune: function () { setTimeout(function () { navigate(pathFor('aaravune')); }, 350); return '🎵 opening Aaravune — my music app…'; },
       ls: function () { return pagesTxt() + '  secrets.txt'; },
       'cat secrets.txt': function () { return 'nice try 😏  silent moves only.'; },
       excuse: function () { var e = ((C.playground || {}).excuses || []).filter(Boolean); return e.length ? e[Math.floor(Math.random() * e.length)] : 'no excuses. just ship.'; },

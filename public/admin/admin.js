@@ -591,6 +591,44 @@
       ] },
       labelPanel('products')
     ] },
+    { id: 'aaravune', page: 'aaravune', label: 'Aaravune (Music app)', icon: 'music', panels: [
+      { title: 'Page header', path: 'aaravune', fields: pageHead() },
+      { title: 'App details', path: 'aaravune', fields: [
+        { key: 'logo', label: 'App logo / icon', type: 'image', full: true, help: 'Aaravune app icon.' },
+        { key: 'appName', label: 'App name' },
+        { key: 'tagline', label: 'Tagline', full: true },
+        { key: 'description', label: 'Description (blank line = new paragraph)', type: 'textarea', rows: 6, full: true },
+        { key: 'badges', label: 'Badges (sticker chips)', type: 'tags' },
+        { key: 'githubUrl', label: 'Source / GitHub link', type: 'url', full: true },
+        { key: 'discordUrl', label: 'Discord link', type: 'url', full: true }
+      ] },
+      { title: 'Stats strip', path: 'aaravune', fields: [
+        { key: 'stats', type: 'list', itemLabel: 'Stat', titleKey: 'label', subKey: 'value', newItem: { value: '24-bit', label: 'New stat' }, fields: [
+          { key: 'value', label: 'Value' }, { key: 'label', label: 'Label' }] }
+      ] },
+      { title: 'Features', path: 'aaravune', fields: [
+        { key: 'features', type: 'list', itemLabel: 'Feature', titleKey: 'title', iconKey: 'icon', iconType: 'ui', newItem: { icon: 'music', title: 'New feature', description: '' }, fields: [
+          { key: 'icon', label: 'Icon (Lucide name)' }, { key: 'title', label: 'Title' },
+          { key: 'description', label: 'Description', type: 'textarea', rows: 3, full: true }] }
+      ] },
+      { title: 'Download buttons', path: 'aaravune', fields: [
+        { key: 'downloadsTitle', label: 'Section heading' },
+        { key: 'downloadsText', label: 'Section text' },
+        { key: 'downloads', type: 'list', itemLabel: 'Download', titleKey: 'title', subKey: 'text', newItem: { platform: 'desktop', icon: 'download', title: 'Platform', text: '', button: 'Download', url: '' }, fields: [
+          { key: 'title', label: 'Platform name' }, { key: 'text', label: 'Detail line' },
+          { key: 'button', label: 'Button text' }, { key: 'icon', label: 'Icon (Lucide name: smartphone, monitor, download)' },
+          { key: 'url', label: 'Download link', type: 'url', full: true }] }
+      ] },
+      { title: 'Install steps', path: 'aaravune', fields: [
+        { key: 'steps', type: 'list', itemLabel: 'Step', titleKey: 'title', newItem: { title: 'New step', text: '' }, fields: [
+          { key: 'title', label: 'Title' }, { key: 'text', label: 'Text', type: 'textarea', rows: 3, full: true }] }
+      ] },
+      { title: 'Discord call-out', path: 'aaravune', fields: [
+        { key: 'discordHeading', label: 'Heading' },
+        { key: 'discordText', label: 'Text', type: 'textarea', rows: 2, full: true }
+      ] },
+      labelPanel('aaravune')
+    ] },
     { id: 'experience', page: 'experience', label: 'Journey (Timetable)', icon: 'briefcase', panels: [
       { title: 'Page header', path: 'experience', fields: pageHead() },
       { title: 'Timeline', path: 'experience', fields: [
@@ -675,6 +713,13 @@
         { key: 'instagramUrl', label: 'Profile link', type: 'url' },
         { key: 'instagramText', label: 'Text', full: true },
         { key: 'instagramButton', label: 'Button text' }
+      ] },
+      { title: 'Discord card', path: 'contact', fields: [
+        { key: 'discordEnabled', label: 'Show Discord card', type: 'toggle', full: true },
+        { key: 'discordTitle', label: 'Server name' },
+        { key: 'discordUrl', label: 'Invite link', type: 'url', full: true, help: 'e.g. https://discord.gg/jbUUCFbHDhi' },
+        { key: 'discordText', label: 'Text', full: true },
+        { key: 'discordButton', label: 'Button text' }
       ] },
       { title: 'Note form', path: 'contact', fields: [
         { key: 'formEnabled', label: 'Enable the contact form', type: 'toggle', full: true },
@@ -888,7 +933,7 @@
   }
 
   function renderAllLabels(el) {
-    var names = { general: 'Global', home: 'Home page', about: 'About page', skills: 'Skills / report card', projects: 'Projects page', products: 'Store page', gallery: 'Gallery page', photos: 'Photos / memory box', playground: 'Playground page', contact: 'Contact page & form', footer: 'Footer', cmdk: 'Command menu (Ctrl+K)', terminal: 'Terminal' };
+    var names = { general: 'Global', home: 'Home page', about: 'About page', skills: 'Skills / report card', projects: 'Projects page', products: 'Store page', aaravune: 'Aaravune page', gallery: 'Gallery page', photos: 'Photos / memory box', playground: 'Playground page', contact: 'Contact page & form', footer: 'Footer', cmdk: 'Command menu (Ctrl+K)', terminal: 'Terminal' };
     Object.keys(state.labels || {}).forEach(function (g) {
       var panel = h('div', { class: 'panel' }, [h('h3', { text: names[g] || humanize(g) })]);
       panel.appendChild(labelFields(g));

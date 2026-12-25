@@ -3,7 +3,7 @@
   "site": {
     "title": "Aarav — Developer from the Last Bench | aarav.exe",
     "description": "Aarav (aarav.exe) — a self-taught developer from Delhi building fast, beautiful websites, apps, Discord bots and games from the last bench. Silent moves. Loud dreams.",
-    "keywords": "Aarav, aarav.exe, developer, web developer, portfolio, India, Delhi, discord bot, game developer, backbencher",
+    "keywords": "Aarav, aarav.exe, developer, web developer, portfolio, India, Delhi, discord bot, game developer, backbencher, Aaravune, music app",
     "logoText": "aarav",
     "logoSuffix": ".exe",
     "logoImage": "",
@@ -126,6 +126,16 @@
       "inNav": true,
       "emoji": "🍟",
       "blurb": "The canteen — templates, bots and custom builds.",
+      "seoTitle": ""
+    },
+    {
+      "id": "aaravune",
+      "label": "Aaravune",
+      "slug": "aaravune",
+      "enabled": true,
+      "inNav": true,
+      "emoji": "🎵",
+      "blurb": "My music app — Aaravune, tuned by Aarav.",
       "seoTitle": ""
     },
     {
@@ -285,6 +295,10 @@
       {
         "command": "game",
         "output": "🎮 Currently grinding ranked. 1v1 me after school."
+      },
+      {
+        "command": "aaravune",
+        "output": "🎵 Aaravune — my music app. Type 'cd aaravune' to open it."
       }
     ]
   },
@@ -730,6 +744,109 @@
       }
     ]
   },
+  "aaravune": {
+    "heading": "Aaravune — *my music app*",
+    "subheading": "Aaravune, tuned for the last bench. A fast Android music app that looks great and sounds even better.",
+    "note": "press play 🎧",
+    "logo": "/assets/aaravune-logo.png",
+    "appName": "Aaravune",
+    "tagline": "Your music, your way. No ads, no clutter — just pure sound.",
+    "downloadsTitle": "Download Aaravune",
+    "downloadsText": "Pick your platform. Free, no sign-up.",
+    "downloads": [
+      {
+        "platform": "android",
+        "icon": "smartphone",
+        "title": "Android",
+        "text": "Universal APK · Android 7.0+",
+        "button": "Download APK",
+        "url": "https://github.com/aaravgyt782013-netizen/Artify-1/releases/download/v5.3.6/Artify-v5.3.6-universal.apk"
+      },
+      {
+        "platform": "desktop",
+        "icon": "monitor",
+        "title": "Desktop",
+        "text": "Windows · Aaravune 1.0.0 installer (.exe)",
+        "button": "Download for Desktop",
+        "url": "https://github.com/aaravgyt782013-netizen/Artify-1/releases/download/artify-desktop-v1/Aaravune-1.0.0.exe"
+      }
+    ],
+    "description": "Aaravune is my Android music app for people who actually care how music sounds. It streams from YouTube Music in a clean, fluid player built with Material You and Liquid Glass — so the app colours itself around your wallpaper and your album art, not the other way round.\n\nUnder the hood it's an audiophile's playground: bit-perfect USB DAC output, lossless FLAC up to 24-bit Hi-Res, a 15-band parametric EQ with AutoEQ presets for your exact headphones, and smooth Automix transitions that never kill the vibe. Add millisecond-synced lyrics, offline downloads, Spotify import and listen-together rooms, and you've got a player that replaces three other apps.\n\nThis page is where I show it off — what it does, who it's for, and how to get it running in two minutes. Silent moves. Loud music.",
+    "badges": [
+      "Android 7.0+",
+      "Free & open source",
+      "Material You",
+      "No ads, ever"
+    ],
+    "stats": [
+      {
+        "value": "24-bit",
+        "label": "Hi-Res FLAC"
+      },
+      {
+        "value": "15-band",
+        "label": "Parametric EQ"
+      },
+      {
+        "value": "0",
+        "label": "ads · trackers"
+      },
+      {
+        "value": "100%",
+        "label": "free forever"
+      }
+    ],
+    "features": [
+      {
+        "icon": "music",
+        "title": "Stream anything",
+        "description": "Search and stream any song, album, artist or video from YouTube Music — with background playback, lockscreen controls and Android Auto."
+      },
+      {
+        "icon": "headphones",
+        "title": "Audiophile-grade audio",
+        "description": "Bit-perfect USB DAC output, lossless FLAC up to 24-bit Hi-Res, ReplayGain normalisation and real-time tempo & pitch control."
+      },
+      {
+        "icon": "scroll-text",
+        "title": "Lyrics that keep up",
+        "description": "Millisecond-synced lyrics with romanisation and translation, plus animated Canvas backgrounds — sing along without missing a line."
+      },
+      {
+        "icon": "cloud",
+        "title": "Your library, everywhere",
+        "description": "YouTube Music login with two-way sync, Spotify & Apple Music playlist import, offline downloads and local + cloud playlists."
+      },
+      {
+        "icon": "heart",
+        "title": "Listen together",
+        "description": "Real-time listening rooms with friends, Last.fm scrobbling and Discord Rich Presence with live album art."
+      },
+      {
+        "icon": "palette",
+        "title": "Looks as good as it sounds",
+        "description": "Material 3 Expressive with Liquid Glass, dynamic Monet theming, 19 colour palettes and pure-black AMOLED mode."
+      }
+    ],
+    "steps": [
+      {
+        "title": "Install the APK",
+        "text": "Grab the latest release for Android 7.0+ and install it. No Play Store, no sign-up wall."
+      },
+      {
+        "title": "Bring your library",
+        "text": "Sign in to YouTube Music to sync your library, or import playlists from Spotify & Apple Music in one tap."
+      },
+      {
+        "title": "Tune your sound",
+        "text": "Open Settings → Audio, pick your headphones for an AutoEQ preset, and turn on Bit-Perfect if you have a USB DAC."
+      }
+    ],
+    "githubUrl": "https://github.com/aaravgyt782013-netizen/Artify-1",
+    "discordUrl": "https://discord.gg/jbUUCFbHDhi",
+    "discordHeading": "Stuck? *Come ask us.*",
+    "discordText": "Support, feature requests, beta builds and late-night music talk — the Discord is where Aaravune listeners hang out. Come say hi."
+  },
   "experience": {
     "heading": "My *timetable*",
     "subheading": "Every expert was once a beginner who refused to quit.",
@@ -923,6 +1040,11 @@
     "instagramUrl": "https://www.instagram.com/aaravg782013.exe/",
     "instagramText": "Slide into my DMs — I reply faster there.",
     "instagramButton": "Open Instagram",
+    "discordEnabled": true,
+    "discordTitle": "Aarav's Discord server",
+    "discordUrl": "https://discord.gg/jbUUCFbHDhi",
+    "discordText": "Support, updates & late-night music talk — come say hi.",
+    "discordButton": "Join Discord",
     "formEnabled": true,
     "formTitle": "Write a note",
     "successMessage": "Note delivered ✈️ — I'll get back to you soon. Silent moves, fast replies."
@@ -1001,6 +1123,14 @@
     "products": {
       "featuresTitle": "What's inside"
     },
+    "aaravune": {
+      "downloadButton": "Download",
+      "githubButton": "View source",
+      "discordButton": "Join Discord",
+      "featuresTitle": "What's inside",
+      "stepsTitle": "Get started in 2 minutes",
+      "logoCaption": "the app icon 🎧"
+    },
     "gallery": {
       "follow": "Follow"
     },
@@ -1033,7 +1163,8 @@
       "send": "Fold & send",
       "sending": "Folding into a paper plane…",
       "error": "Please fill in your name, a valid email and a message.",
-      "writeAnother": "Write another note"
+      "writeAnother": "Write another note",
+      "discordLabel": "Discord community"
     },
     "footer": {
       "pages": "Pages",
@@ -1083,7 +1214,7 @@
     {
       "platform": "discord",
       "label": "Discord",
-      "url": "https://discord.com/"
+      "url": "https://discord.gg/jbUUCFbHDhi"
     },
     {
       "platform": "youtube",
