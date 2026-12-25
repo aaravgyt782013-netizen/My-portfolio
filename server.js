@@ -71,7 +71,7 @@ function getContent() {
   // make sure every known page exists in the page list (new pages appear switched off)
   if (!Array.isArray(merged.pages)) merged.pages = def.pages;
   else if (Array.isArray(def.pages)) {
-    const ON_BY_DEFAULT = ['photos']; // pages the owner asked for — switched on right away after an upgrade
+    const ON_BY_DEFAULT = ['photos', 'aaravune']; // pages the owner asked for — switched on right away after an upgrade
     for (const p of def.pages) {
       if (merged.pages.find((x) => x.id === p.id)) continue;
       const at = def.pages.findIndex((d) => d.id === p.id), prev = def.pages[at - 1];
