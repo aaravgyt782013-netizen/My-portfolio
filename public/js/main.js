@@ -406,23 +406,6 @@
     });
   };
 
-  /* ---------- STORE (canteen) ---------- */
-  P.products = function () {
-    var p = C.products || {}, items = p.items || [];
-    return '<section class="page"><div class="container">' + pageHead('products', p) +
-      '<div class="menu-grid">' + items.map(function (it, i) {
-        var feats = (it.features || []).filter(Boolean);
-        return '<article class="menu-card reveal">' +
-          '<div class="mc-media">' + (it.image ? img(it.image, it.name) : '<div class="ph-empty">' + I.ui('shopping-bag') + '</div>') +
-            (it.badge ? '<span class="ribbon">' + esc(it.badge) + '</span>' : '') +
-            (it.price ? '<span class="price-tag hand" style="--r:' + (rot(i, 2) + 6) + 'deg">' + esc(it.price) + '</span>' : '') + '</div>' +
-          '<div class="mc-body"><h3>' + esc(it.name) + '</h3><p>' + esc(it.description) + '</p>' +
-            (feats.length ? '<ul class="ticks">' + feats.map(function (f) { return '<li>' + I.ui('check') + esc(f) + '</li>'; }).join('') + '</ul>' : '') +
-            (it.link ? '<a class="btn btn-primary btn-sm magnetic" ' + href(it.link) + '>' + esc(it.buttonText || 'Buy') + I.ui('arrow-right') + '</a>' : '') +
-          '</div></article>';
-      }).join('') + '</div></div></section>';
-  };
-
   /* ---------- AARAVUNE (music app) ---------- */
   P.aaravune = function () {
     var a = C.aaravune || {};
@@ -483,44 +466,49 @@
     return '<section class="page"><div class="container">' + pageHead('aaravune', a) + out + '</div></section>';
   };
 
-  /* ---------- JOURNEY (timetable) ---------- */
-  P.experience = function () {
-    var e = C.experience || {}, items = e.items || [];
-    return '<section class="page"><div class="container">' + pageHead('experience', e) +
-      '<div class="timeline" id="timeline"><span class="tl-line"><i id="tl-progress"></i></span>' + items.map(function (it, i) {
-        return '<div class="tl-item reveal"><span class="tl-dot"></span>' +
-          '<div class="tl-card"><span class="tl-period sticky-tag c' + (i % 4 + 1) + '">' + esc(it.period) + '</span>' +
-          '<h3>' + esc(it.role) + '</h3>' + (it.company ? '<span class="tl-co hand">@ ' + esc(it.company) + '</span>' : '') +
-          (it.description ? '<p>' + esc(it.description) + '</p>' : '') + '</div></div>';
-      }).join('') + '</div></div></section>';
-  };
-  M.experience = function () {
-    function upd() { var tl = $('#timeline'), tp = $('#tl-progress'); if (!tl || !tp) return; var r = tl.getBoundingClientRect(); tp.style.height = Math.min(1, Math.max(0, (innerHeight * .6 - r.top) / r.height)) * 100 + '%'; }
-    window.addEventListener('scroll', upd, { passive: true }); upd();
-    onCleanup(function () { window.removeEventListener('scroll', upd); });
-  };
-
-  /* ---------- GALLERY (polaroid wall) ---------- */
-  function galleryItems() { return ((C.gallery && C.gallery.items) || []).filter(function (x) { return x.image; }); }
-  P.gallery = function () {
-    var g = C.gallery || {}, items = galleryItems();
-    return '<section class="page"><div class="container">' + pageHead('gallery', g) +
-      (items.length ? '<div class="pola-wall">' + items.map(function (it, i) {
-        return '<button class="polaroid g-item reveal" type="button" data-i="' + i + '" style="--r:' + rot(i + 2, 1.3) + 'deg" aria-label="' + esc(it.caption || 'Open image') + '">' +
-          '<span class="tape"></span>' + img(it.image, it.caption) + (it.caption ? '<span class="hand cap">' + esc(it.caption) + '</span>' : '') + '</button>';
-      }).join('') + '</div>' : '') +
-      (g.instagramUrl ? '<div class="center reveal"><a class="btn btn-ghost magnetic" ' + href(g.instagramUrl) + '>' + I.brand('instagram') + esc(L('gallery', 'follow')) + ' ' + esc(g.instagramHandle || '') + '</a></div>' : '') +
-    '</div></section>';
-  };
-  M.gallery = function () {
-    $$('.g-item').forEach(function (b) {
-      b.addEventListener('click', function () {
-        var it = galleryItems()[Number(b.dataset.i)];
-        if (!it) return;
-        if (it.link) { window.open(it.link, '_blank', 'noopener'); return; }
-        openLightbox(Number(b.dataset.i), galleryItems());
-      });
+  /* ---------- FRIENDS ---------- */
+  function friendSocials(it) {
+    var labels = { instagram: 'Instagram', discord: 'Discord', github: 'GitHub', youtube: 'YouTube', twitter: 'X / Twitter', website: 'Website', email: 'Email' };
+    var defs = [
+      ['instagram', it.instagramUrl],
+      ['discord', it.discordUrl],
+      ['github', it.githubUrl],
+      ['youtube', it.youtubeUrl],
+      ['twitter', it.twitterUrl || it.xUrl],
+      ['website', it.websiteUrl || it.link]
+    ];
+    var out = defs.filter(function (d) { var u = String(d[1] || '').trim(); return u && u !== '#'; }).map(function (d) {
+      return '<a ' + href(String(d[1]).trim()) + ' aria-label="' + esc(it.name || 'Friend') + ' on ' + labels[d[0]] + '" title="' + labels[d[0]] + '">' + I.social(d[0]) + '</a>';
     });
+    var em = String(it.email || '').trim();
+    if (em && em !== '#') {
+      if (!/^(mailto:|https?:\/\/)/i.test(em) && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(em)) em = 'mailto:' + em;
+      out.push('<a ' + href(em) + ' aria-label="Email ' + esc(it.name || 'friend') + '" title="Email">' + I.social('email') + '</a>');
+    }
+    return out.join('');
+  }
+  P.friends = function () {
+    var f = C.friends || {}, items = (f.items || []).filter(function (x) { return x && (x.name || x.photo || x.bio); });
+    var bar = items.length ? '<div class="mem-bar friends-bar reveal"><span class="mem-count hand"><b>' + items.length + '</b> ' + esc(L('friends', 'friendsWord')) + '</span><span></span></div>' : '';
+    var cards = items.map(function (it, i) {
+      var name = it.name || 'Friend';
+      var links = friendSocials(it);
+      var photo = it.photo ? img(it.photo, name) : '<div class="friend-ph-empty"><span>' + initials(name) + '</span></div>';
+      return '<article class="friend-card reveal" style="--r:' + rot(i + 1, .8) + 'deg">' +
+        '<div class="friend-media"><span class="tape"></span>' + photo +
+          (it.badge ? '<span class="friend-badge hand">' + esc(it.badge) + '</span>' : '') + '</div>' +
+        '<div class="friend-body">' +
+          '<h3>' + esc(name) + '</h3>' +
+          (it.role ? '<span class="friend-role hand">' + esc(it.role) + '</span>' : '') +
+          (it.location ? '<span class="friend-loc mono">' + I.ui('map-pin') + esc(it.location) + '</span>' : '') +
+          (it.bio ? '<p>' + esc(it.bio).replace(/\n/g, '<br>') + '</p>' : '') +
+          (links ? '<div class="friend-socials"><small class="mono">' + esc(L('friends', 'findThemOn')) + '</small><div class="socials friend-links">' + links + '</div></div>' : '') +
+        '</div></article>';
+    }).join('');
+    return '<section class="page"><div class="container">' + pageHead('friends', f) + bar +
+      (items.length ? '<div class="friends-grid">' + cards + '</div>'
+        : '<div class="mem-empty reveal"><span class="pin"></span><p class="hand">' + esc(f.emptyText || '') + '</p></div>') +
+    '</div></section>';
   };
 
   /* ---------- PHOTOS (memory box) ---------- */
@@ -1167,10 +1155,10 @@
 
   /* ---------- lightbox & modal ---------- */
   var lbIndex = 0, lbItems = null;
-  /** items: optional [{image, caption}] list (defaults to the gallery). */
+  /** items: [{image, caption}] list passed by the caller (the photos page). */
   function openLightbox(i, items) {
     if (items) lbItems = items;
-    items = lbItems || galleryItems();
+    items = lbItems || [];
     if (!items.length) return;
     lbIndex = (i + items.length) % items.length;
     var it = items[lbIndex], im = $('#lb-img');
