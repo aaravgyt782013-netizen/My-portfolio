@@ -64,9 +64,9 @@ function mergeDefaults(def, cur) {
   for (const k of Object.keys(def)) out[k] = k in cur ? mergeDefaults(def[k], cur[k]) : def[k];
   return out;
 }
-function getContent() {
+async function getContent() {
   const def = defaults();
-  let cur = store.get('content');
+  let cur = await store.get('content');
   if (!isObj(cur)) return def;
   // one-time migrations when the saved content is older than the shipped defaults:
   //  - pre-v3 (single-page layout): backed up and replaced by the multi-page defaults,
@@ -75,7 +75,6 @@ function getContent() {
   //    New Year memories to the Photos page if they are not there yet.
   if (!(Number(cur.version) >= Number(def.version || 0))) {
     const old = cur;
-    const fail = (e) => console.error('Migration save failed:', e.message);
     if (Number(old.version || 0) >= 3) {
       cur = { ...old, version: def.version };
       const savedImgs = new Set(((cur.photos && cur.photos.items) || []).map((x) => x && x.image));
@@ -84,8 +83,12 @@ function getContent() {
     } else {
       cur = { ...def, socials: Array.isArray(old.socials) && old.socials.length ? old.socials : def.socials };
     }
-    Promise.resolve(store.set('content-v' + (old.version || 2) + '-backup', old)).catch(fail);
-    Promise.resolve(store.set('content', cur)).catch(fail);
+    try {
+      await Promise.all([
+        store.set('content-v' + (old.version || 2) + '-backup', old),
+        store.set('content', cur),
+      ]);
+    } catch (e) { console.error('Migration save failed:', e.message); }
     console.log('ℹ️  Migrated saved content to version ' + def.version + ' (old copy kept as a backup file).');
   }
   const merged = pruneRemovedPages(mergeDefaults(def, cur));
@@ -104,7 +107,7 @@ function getContent() {
   }
   return merged;
 }
-function getMessages() { const m = store.get('messages'); return Array.isArray(m) ? m : []; }
+async function getMessages() { const m = await store.get('messages'); return Array.isArray(m) ? m : []; }
 
 /* --------------------------------- auth ---------------------------------- */
 const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
@@ -161,13 +164,13 @@ app.use((req, res, next) => {
 });
 
 // ---- public API
-app.get('/api/content', (req, res) => {
+app.get('/api/content', async (req, res) => {
   res.set('Cache-Control', 'no-store');
-  res.json(getContent());
+  res.json(await getContent());
 });
 
 app.post('/api/contact', async (req, res) => {
-  const content = getContent();
+  const content = await getContent();
   if (!content.contact?.formEnabled) return res.status(403).json({ error: 'Contact form is disabled.' });
   if (!rateLimit('contact:' + req.ip, 5, 10 * 60_000)) return res.status(429).json({ error: 'Too many messages. Please try again later.' });
   const { name, email, subject, message, website } = req.body || {};
@@ -185,7 +188,7 @@ app.post('/api/contact', async (req, res) => {
   if (!msg.name || !msg.message || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(msg.email)) {
     return res.status(400).json({ error: 'Please enter your name, a valid email and a message.' });
   }
-  const all = getMessages();
+  const all = await getMessages();
   all.unshift(msg);
   await store.set('messages', all.slice(0, 2000));
   res.json({ ok: true, message: content.contact.successMessage });
@@ -226,7 +229,7 @@ admin.put('/content', async (req, res) => {
 
 admin.post('/reset', async (req, res) => {
   await store.del('content');
-  res.json({ ok: true, content: getContent() });
+  res.json({ ok: true, content: await getContent() });
 });
 
 admin.get('/defaults', (req, res) => res.json(defaults()));
@@ -282,9 +285,9 @@ admin.delete('/uploads/:name', async (req, res) => {
 });
 
 // messages
-admin.get('/messages', (req, res) => res.json(getMessages()));
+admin.get('/messages', async (req, res) => res.json(await getMessages()));
 admin.patch('/messages/:id', async (req, res) => {
-  const all = getMessages();
+  const all = await getMessages();
   const m = all.find((x) => x.id === req.params.id);
   if (!m) return res.status(404).json({ error: 'Not found' });
   if (typeof req.body?.read === 'boolean') m.read = req.body.read;
@@ -292,7 +295,7 @@ admin.patch('/messages/:id', async (req, res) => {
   res.json(m);
 });
 admin.delete('/messages/:id', async (req, res) => {
-  await store.set('messages', getMessages().filter((x) => x.id !== req.params.id));
+  await store.set('messages', (await getMessages()).filter((x) => x.id !== req.params.id));
   res.json({ ok: true });
 });
 
@@ -372,18 +375,25 @@ app.use(express.static(PUBLIC_DIR, { index: false, maxAge: '1h', setHeaders: cac
 // SEO helpers
 const originOf = (req) => req.protocol + '://' + req.get('host');
 app.get('/robots.txt', (req, res) => res.type('text/plain').send(`User-agent: *\nDisallow: /admin\nDisallow: /api\nSitemap: ${originOf(req)}/sitemap.xml\n`));
-app.get('/sitemap.xml', (req, res) => {
-  const c = getContent();
+app.get('/sitemap.xml', async (req, res) => {
+  const c = await getContent();
   const urls = (c.pages || []).filter((p) => p.enabled).map((p) => `<url><loc>${esc(originOf(req) + '/' + (p.id === 'home' ? '' : p.slug || p.id))}</loc></url>`);
   res.type('application/xml').send(`<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">${urls.join('')}</urlset>`);
 });
 
 // Every page (/, /about, /projects, …) is served from the same fast shell; the browser
 // then switches pages instantly without reloading. Unknown URLs get the 404 "detention slip".
-app.get(/.*/, (req, res) => {
-  const c = getContent();
+app.get(/.*/, async (req, res) => {
+  const c = await getContent();
   const page = pageForPath(c, req.path);
   res.status(page ? 200 : 404).set('Cache-Control', 'no-cache').type('html').send(renderShell(c, page, originOf(req)));
+});
+
+// friendly fallback for unexpected errors on page routes (API routes have their own handler above)
+app.use((err, req, res, next) => {
+  console.error('Request error:', err.message || String(err));
+  if (res.headersSent) return next(err);
+  res.status(500).type('text/plain').send('Something went wrong — please try again in a moment.');
 });
 
 async function start() {
@@ -391,7 +401,7 @@ async function start() {
   await store.init({ importFrom: { dataDir: DATA_DIR, uploadDir: UPLOAD_DIR } });
   if (!SESSION_SECRET) {
     // no SESSION_SECRET env var: generate one and keep it in storage, so admins stay logged in across restarts/sleep
-    SESSION_SECRET = store.get('session-secret');
+    SESSION_SECRET = await store.get('session-secret');
     if (typeof SESSION_SECRET !== 'string' || SESSION_SECRET.length < 32) {
       SESSION_SECRET = crypto.randomBytes(32).toString('hex');
       try { await store.set('session-secret', SESSION_SECRET); } catch (e) { console.warn('Could not store the session secret:', e.message); }
