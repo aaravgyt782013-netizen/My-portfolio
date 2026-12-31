@@ -50,7 +50,7 @@ Fun extras:
 - **Colors & Theme:** chalkboard and notebook colors, paper and four sticky-note colors, 7 presets, Google Fonts (heading, body, handwriting, mono), text size, roundness, width, background pattern, and every effect on/off
 - **Custom code:** extra CSS and `<head>` HTML (analytics, verification tags)
 - **Photos (Memory Box):** "Pin & publish" a photo with its memory note, date, place and note colour in one step. It's saved to the server and goes live for every visitor straight away. You can edit, hide, reorder, duplicate, delete, bulk-add and sort by date, switch between journal and wall layouts, and choose what the 👓 specs button does (open Photos, teacher mode or hidden)
-- **Media:** upload (drag and drop) and a media library used by every photo field (projects, friends, memory box…)
+- **Media:** upload (drag and drop) and a media library used by every photo field (projects, friends, memory box…) — large photos are auto-compressed in the browser before upload, so big phone photos just work
 - **Live preview** that follows the page you're editing (desktop and mobile views)
 - Inbox for contact-form messages, backup export/import, reset to defaults, `Ctrl/Cmd + S` to save
 

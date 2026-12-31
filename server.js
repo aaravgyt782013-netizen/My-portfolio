@@ -230,11 +230,18 @@ const uploadName = (file) => {
 const upload = multer({
   storage: multer.memoryStorage(), // files go to the store (database or disk), never straight to the container disk
   limits: { fileSize: MAX_UPLOAD_MB * 1024 * 1024, files: 20 },
-  fileFilter: (req, file, cb) => (ALLOWED[file.mimetype] ? cb(null, true) : cb(new Error('Only images (jpg, png, webp, gif, svg, ico) and PDF files are allowed.'))),
+  fileFilter: (req, file, cb) => (ALLOWED[file.mimetype] ? cb(null, true) : cb(new Error('Only JPG, PNG, WebP, GIF, SVG and ICO images (and PDF files) are allowed. iPhone HEIC photos need to be converted to JPG first.'))),
 });
 admin.post('/upload', (req, res) => {
   upload.array('files', 20)(req, res, async (err) => {
-    if (err) return res.status(400).json({ error: err.message });
+    if (err) {
+      const msg = err.code === 'LIMIT_FILE_SIZE'
+        ? 'That photo is bigger than the ' + MAX_UPLOAD_MB + ' MB upload limit — try a smaller image.'
+        : err.code === 'LIMIT_FILE_COUNT'
+          ? 'Too many files at once — upload up to 20 photos at a time.'
+          : err.message;
+      return res.status(400).json({ error: msg });
+    }
     try {
       const out = [];
       for (const f of req.files || []) {

@@ -74,10 +74,45 @@
   }
 
   /* ======================= upload helpers ======================= */
+  // Large phone photos (often 5-15 MB) can exceed the server's upload limit (and Vercel's
+  // 4.5 MB request limit), so shrink big images in the browser first. Small images, GIFs,
+  // SVGs and PDFs are sent untouched; if anything goes wrong we fall back to the original file.
+  function compressImage(file) {
+    return new Promise(function (resolve) {
+      if (!file || !/^image\/(jpeg|png|webp)$/i.test(file.type || '') || file.size <= 1500 * 1024) return resolve(file);
+      var url = URL.createObjectURL(file);
+      var img = new Image();
+      function finish(out) { URL.revokeObjectURL(url); resolve(out && out.size < file.size ? out : file); }
+      img.onload = function () {
+        try {
+          var w = img.naturalWidth || img.width, hgt = img.naturalHeight || img.height;
+          if (!w || !hgt) return finish(null);
+          var scale = Math.min(1, 1920 / Math.max(w, hgt));
+          if (scale >= 1 && file.size <= 2500 * 1024) return finish(null);
+          var cv = document.createElement('canvas');
+          cv.width = Math.max(1, Math.round(w * scale));
+          cv.height = Math.max(1, Math.round(hgt * scale));
+          cv.getContext('2d').drawImage(img, 0, 0, cv.width, cv.height);
+          if (!cv.toBlob) return finish(null);
+          cv.toBlob(function (blob) {
+            if (!blob) return finish(null);
+            var ext = (blob.type.split('/')[1] || 'jpg').replace('jpeg', 'jpg');
+            finish(new File([blob], file.name.replace(/\.[^.]*$/, '') + '-compressed.' + ext, { type: blob.type }));
+          }, 'image/webp', 0.85);
+        } catch (e) { finish(null); }
+      };
+      img.onerror = function () { finish(null); };
+      img.src = url;
+    });
+  }
   function uploadFiles(files) {
-    var fd = new FormData();
-    Array.prototype.forEach.call(files, function (f) { fd.append('files', f); });
-    return api('/api/admin/upload', { method: 'POST', body: fd }).then(function (j) { return j.files; });
+    return Promise.all(Array.prototype.map.call(files, compressImage)).then(function (list) {
+      var shrunk = list.filter(function (f, i) { return f !== files[i]; }).length;
+      if (shrunk) toast('Compressed ' + shrunk + ' large photo(s) so they upload smoothly');
+      var fd = new FormData();
+      list.forEach(function (f) { fd.append('files', f); });
+      return api('/api/admin/upload', { method: 'POST', body: fd }).then(function (j) { return j.files; });
+    });
   }
   function pickFile(accept, multiple) {
     return new Promise(function (resolve) {
@@ -839,7 +874,7 @@
     ])]));
     if (storageKind) el.appendChild(h('div', { class: 'panel', html: storageKind === 'postgres'
       ? '<h3>' + I.ui('circle-check') + 'Saved to your database</h3><p class="hint" style="margin:0">Every save, contact message and uploaded photo is stored in your Postgres database (<code class="k">DATABASE_URL</code>), so it is live for every visitor and survives redeploys, restarts and sleep.</p>'
-      : '<h3>' + I.ui('triangle-alert') + 'Saved to files on the server</h3><p class="hint" style="margin:0">No <code class="k">DATABASE_URL</code> is set, so saves and uploads are kept as files. That is fine on your own computer, but hosts like Antideploy wipe the disk on every deploy. Add a Postgres database (most hosts set <code class="k">DATABASE_URL</code> for you) and redeploy.</p>' }));
+      : '<h3>' + I.ui('triangle-alert') + 'Saved to files on the server</h3><p class="hint" style="margin:0">No <code class="k">DATABASE_URL</code> is set, so saves and uploads are kept as files. That is fine on your own computer, but on hosts like Vercel / Antideploy that folder is only temporary storage and is wiped when the app restarts or redeploys. Add a Postgres database (most hosts set <code class="k">DATABASE_URL</code> for you) and redeploy.</p>' }));
     el.appendChild(h('div', { class: 'panel', html: '<h3>' + I.ui('lock') + 'Login credentials</h3><p class="hint" style="margin:0">Your admin email and password come from the <code class="k">ADMIN_EMAIL</code> and <code class="k">ADMIN_PASSWORD</code> environment variables (on Antideploy or Render: the app’s environment variables, locally: the <code class="k">.env</code> file). Change them there and restart.</p>' }));
   }
 
