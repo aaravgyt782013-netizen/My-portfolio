@@ -17,7 +17,7 @@ A **backbencher-themed** multi-page developer portfolio (chalkboard dark mode, n
 | Services | `/services` | Index-card services |
 | Skills | `/skills` | Skills shown as a **report card** with marks, auto-grades (A+, A, B+…), teacher's remarks and a "PROMOTED" stamp |
 | Projects | `/projects` | "Assignments" with grade stamps, tag filters, search and detail pop-ups |
-| Friends | `/friends` | My people: photo cards with name, role, birthday, bio and social links (Instagram, Discord, GitHub, YouTube, X, website, email) |
+| Friends | `/friends` | My people: photo cards with name, role, birthday, bio and social links, grouped into admin-managed categories (Best Friends, Online Friends, School Friends, Brothers…) (Instagram, Discord, GitHub, YouTube, X, website, email) |
 | Photos | `/photos` | **My memory box.** Every photo has a handwritten **memory note** pinned beside it, with date, place and a year filter. The 👓 specs button in the top bar opens it in a new tab |
 | Playground | `/playground` | **Doodle on my desk** (save as PNG), **paper-toss game** with wind and best score, **homework excuse generator** |
 | Contact | `/contact` | Email (copy button), **Instagram card**, socials and a paper-plane **note form** |

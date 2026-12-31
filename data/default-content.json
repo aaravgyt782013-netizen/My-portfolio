@@ -783,9 +783,37 @@
     "subheading": "The benchmates, travel partners and 2 AM call buddies who make the last bench feel like home.",
     "note": "tap a social icon to say hi 👋",
     "emptyText": "No friends added yet — add them from Admin → Friends.",
+    "categories": [
+      {
+        "id": "best",
+        "label": "Best Friends",
+        "emoji": "👑"
+      },
+      {
+        "id": "online",
+        "label": "Online Friends",
+        "emoji": "🌐"
+      },
+      {
+        "id": "school",
+        "label": "School Friends",
+        "emoji": "🏫"
+      },
+      {
+        "id": "brothers",
+        "label": "Brothers",
+        "emoji": "🫂"
+      },
+      {
+        "id": "other",
+        "label": "Other Friends",
+        "emoji": "✨"
+      }
+    ],
     "items": [
       {
         "name": "Your best friend",
+        "category": "best",
         "role": "Best friend",
         "badge": "Bestie",
         "location": "",
@@ -802,6 +830,7 @@
       },
       {
         "name": "School friend",
+        "category": "school",
         "role": "Classmate",
         "badge": "",
         "location": "",
@@ -818,11 +847,29 @@
       },
       {
         "name": "Gaming buddy",
+        "category": "online",
         "role": "Gaming partner",
         "badge": "",
         "location": "",
         "birthday": "2010-11-25",
         "bio": "Ranked grinds, clutch moments and voice-chat chaos — edit this placeholder with your real buddy's details.",
+        "photo": "",
+        "instagramUrl": "",
+        "discordUrl": "",
+        "githubUrl": "",
+        "youtubeUrl": "",
+        "twitterUrl": "",
+        "websiteUrl": "",
+        "email": ""
+      },
+      {
+        "name": "Brother-like friend",
+        "category": "brothers",
+        "role": "Brother-like",
+        "badge": "Day one",
+        "location": "",
+        "birthday": "2010-05-17",
+        "bio": "Not blood, but always there — through every high, low and last-minute plan. Edit this card with your real brother-like friend's details.",
         "photo": "",
         "instagramUrl": "",
         "discordUrl": "",
@@ -1049,7 +1096,8 @@
       "friendsWord": "friends",
       "findThemOn": "Find them on",
       "sayHi": "Say hi",
-      "birthday": "Birthday"
+      "birthday": "Birthday",
+      "otherCategory": "Other Friends"
     },
     "playground": {
       "clear": "Clear",

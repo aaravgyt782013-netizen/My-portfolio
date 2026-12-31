@@ -362,6 +362,10 @@
   var iconOptions = function () { return I.uiNames.map(function (n) { return { value: n, label: n }; }); };
   var brandOptions = function () { return [{ value: '', label: '(no logo)' }].concat(I.brandNames.map(function (n) { return { value: n, label: n }; })); };
   var platformOptions = function () { return ['email', 'website', 'phone'].concat(I.brandNames).map(function (n) { return { value: n, label: n }; }); };
+  var friendCategoryOptions = function () {
+    var cats = (state && state.friends && state.friends.categories) || [];
+    return [{ value: '', label: 'Auto — guess from the role below' }].concat(cats.filter(function (c) { return c && c.id; }).map(function (c) { return { value: c.id, label: (c.emoji ? c.emoji + ' ' : '') + (c.label || c.id) }; }));
+  };
   var MD = 'Tip: wrap words in <code class="k">*stars*</code> for a highlighter mark, <code class="k">~tildes~</code> to strike through, <code class="k">_underscores_</code> to underline.';
   var pageHead = function (extra) {
     return [{ key: 'heading', label: 'Page heading', full: true, help: MD }, { key: 'subheading', label: 'Subheading', type: 'textarea', rows: 2 }, { key: 'note', label: 'Handwritten side note', help: 'The little scribble under the heading.' }].concat(extra || []);
@@ -649,11 +653,18 @@
       ] },
       labelPanel('aaravune')
     ] },
-    { id: 'friends', page: 'friends', label: 'Friends', icon: 'heart', intro: 'Your people, shown properly: photo, name, role, birthday, a line about them and their social links. Add a card for each friend, upload their photo, then fill in whichever socials they use — empty links are hidden automatically.', panels: [
+    { id: 'friends', page: 'friends', label: 'Friends', icon: 'heart', intro: 'Your people, shown properly: photo, name, role, birthday, a line about them and their social links. Add a card for each friend, upload their photo, then fill in whichever socials they use — empty links are hidden automatically. Friends appear grouped into category sections on the page: manage those categories below and assign each friend to one.', panels: [
       { title: 'Page header', path: 'friends', fields: pageHead([{ key: 'emptyText', label: 'Text when no friends are added yet', full: true }]) },
+      { title: 'Categories (page sections)', path: 'friends', hint: 'These become the section headings on /friends, in this order. Reorder with the arrows, rename, change the emoji, add your own, or delete one — then assign each friend below. Friends whose category no longer exists land in “Other Friends”.', fields: [
+        { key: 'categories', type: 'list', itemLabel: 'Category', titleKey: 'label', subKey: 'emoji', newItem: { id: 'new-category', label: 'New Category', emoji: '⭐' }, fields: [
+          { key: 'id', label: 'ID', help: 'Unique — lowercase letters, numbers and dashes only (e.g. <code class="k">best</code>, <code class="k">school</code>). Each friend points to this ID.' },
+          { key: 'label', label: 'Heading on the page' },
+          { key: 'emoji', label: 'Emoji' }] }
+      ] },
       { title: 'Friend cards', path: 'friends', hint: 'Use the arrows on each card to reorder. Leave a social link blank and its icon simply won’t show on that friend’s card.', fields: [
-        { key: 'items', type: 'list', itemLabel: 'Friend', titleKey: 'name', subKey: 'role', thumbKey: 'photo', newItem: { name: 'New friend', role: '', badge: '', location: '', birthday: '', bio: '', photo: '', instagramUrl: '', discordUrl: '', githubUrl: '', youtubeUrl: '', twitterUrl: '', websiteUrl: '', email: '' }, fields: [
+        { key: 'items', type: 'list', itemLabel: 'Friend', titleKey: 'name', subKey: 'role', thumbKey: 'photo', newItem: { name: 'New friend', category: '', role: '', badge: '', location: '', birthday: '', bio: '', photo: '', instagramUrl: '', discordUrl: '', githubUrl: '', youtubeUrl: '', twitterUrl: '', websiteUrl: '', email: '' }, fields: [
           { key: 'name', label: 'Name' },
+          { key: 'category', label: 'Category (page section)', type: 'select', options: friendCategoryOptions, full: true, help: 'Which section heading this friend appears under. “Auto” files them by their role below (best / online / gaming / school / brother).' },
           { key: 'role', label: 'Role / relation', placeholder: 'Best friend, classmate, gaming buddy…' },
           { key: 'badge', label: 'Badge / tag (optional)', placeholder: 'Bestie, Day one, Partner in crime…' },
           { key: 'location', label: 'Location (optional)', placeholder: 'Delhi, Mumbai…' },

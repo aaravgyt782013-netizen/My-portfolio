@@ -487,10 +487,20 @@
     }
     return out.join('');
   }
+  function friendCategoryOf(it, cats) {
+    var has = function (id) { return cats.some(function (c) { return c.id === id; }); };
+    if (it.category && has(it.category)) return it.category;
+    var t = ((it.role || '') + ' ' + (it.name || '')).toLowerCase();
+    if (/brother/.test(t) && has('brothers')) return 'brothers';
+    if (/(classmate|school)/.test(t) && has('school')) return 'school';
+    if (/(online|gaming|gamer|discord)/.test(t) && has('online')) return 'online';
+    if (/best/.test(t) && has('best')) return 'best';
+    return 'other';
+  }
   P.friends = function () {
     var f = C.friends || {}, items = (f.items || []).filter(function (x) { return x && (x.name || x.photo || x.bio); });
     var bar = items.length ? '<div class="mem-bar friends-bar reveal"><span class="mem-count hand"><b>' + items.length + '</b> ' + esc(L('friends', 'friendsWord')) + '</span><span></span></div>' : '';
-    var cards = items.map(function (it, i) {
+    function friendCard(it, i) {
       var name = it.name || 'Friend';
       var links = friendSocials(it);
       var bday = it.birthday ? '<span class="friend-bday mono">' + I.ui('party-popper') + esc(L('friends', 'birthday')) + ' · ' + esc(fmtDate(it.birthday)) + '</span>' : '';
@@ -506,9 +516,23 @@
           bday +
           (links ? '<div class="friend-socials"><small class="mono">' + esc(L('friends', 'findThemOn')) + '</small><div class="socials friend-links">' + links + '</div></div>' : '') +
         '</div></article>';
+    }
+    var cats = (f.categories || []).filter(function (c) { return c && c.id; });
+    var groups = cats.map(function (cat) { return { cat: cat, items: [] }; });
+    items.forEach(function (it) {
+      var gid = friendCategoryOf(it, cats);
+      var g = groups.find(function (x) { return x.cat.id === gid; });
+      if (!g) { g = { cat: { id: 'other', label: L('friends', 'otherCategory'), emoji: '✨' }, items: [] }; groups.push(g); }
+      g.items.push(it);
+    });
+    var n = 0;
+    var sections = groups.filter(function (g) { return g.items.length; }).map(function (g) {
+      var cards = g.items.map(function (it) { return friendCard(it, n++); }).join('');
+      return '<section class="friend-group reveal"><div class="sub-head friend-cat-head"><h2>' + esc(g.cat.emoji || '') + ' ' + esc(g.cat.label || g.cat.id) + '</h2><span class="hand muted">' + g.items.length + ' ' + esc(L('friends', 'friendsWord')) + '</span></div>' +
+        '<div class="friends-grid">' + cards + '</div></section>';
     }).join('');
     return '<section class="page"><div class="container">' + pageHead('friends', f) + bar +
-      (items.length ? '<div class="friends-grid">' + cards + '</div>'
+      (items.length ? sections
         : '<div class="mem-empty reveal"><span class="pin"></span><p class="hand">' + esc(f.emptyText || '') + '</p></div>') +
     '</div></section>';
   };
