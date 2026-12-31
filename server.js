@@ -68,12 +68,22 @@ function getContent() {
   const def = defaults();
   let cur = store.get('content');
   if (!isObj(cur)) return def;
-  // one-time migration: content saved by an older version (single-page layout) is backed up
-  // and replaced by the new multi-page defaults — only the social links are carried over.
+  // one-time migrations when the saved content is older than the shipped defaults:
+  //  - pre-v3 (single-page layout): backed up and replaced by the multi-page defaults,
+  //    only the social links are carried over.
+  //  - v3 -> v4: keep everything the owner saved; only prepend the newly shipped
+  //    New Year memories to the Photos page if they are not there yet.
   if (!(Number(cur.version) >= Number(def.version || 0))) {
     const old = cur;
-    cur = { ...def, socials: Array.isArray(old.socials) && old.socials.length ? old.socials : def.socials };
     const fail = (e) => console.error('Migration save failed:', e.message);
+    if (Number(old.version || 0) >= 3) {
+      cur = { ...old, version: def.version };
+      const savedImgs = new Set(((cur.photos && cur.photos.items) || []).map((x) => x && x.image));
+      const fresh = ((def.photos && def.photos.items) || []).filter((x) => x && x.image && x.image.includes('memory-sahil-allina-newyear') && !savedImgs.has(x.image));
+      if (fresh.length) cur.photos = { ...(cur.photos || {}), items: [...fresh, ...((cur.photos && cur.photos.items) || [])] };
+    } else {
+      cur = { ...def, socials: Array.isArray(old.socials) && old.socials.length ? old.socials : def.socials };
+    }
     Promise.resolve(store.set('content-v' + (old.version || 2) + '-backup', old)).catch(fail);
     Promise.resolve(store.set('content', cur)).catch(fail);
     console.log('ℹ️  Migrated saved content to version ' + def.version + ' (old copy kept as a backup file).');
