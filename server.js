@@ -46,6 +46,17 @@ if (!process.env.ADMIN_EMAIL || !process.env.ADMIN_PASSWORD) {
 const DEFAULTS_JSON = fs.readFileSync(DEFAULT_CONTENT, 'utf8'); // ships with the code, never changes at runtime
 function defaults() { return JSON.parse(DEFAULTS_JSON); }
 function isObj(v) { return v && typeof v === 'object' && !Array.isArray(v); }
+// Pages removed from the site: prune them from older saved content so they disappear everywhere.
+const REMOVED_PAGE_IDS = ['products', 'experience', 'gallery'];
+function pruneRemovedPages(content) {
+  if (!isObj(content)) return content;
+  for (const id of REMOVED_PAGE_IDS) {
+    delete content[id];
+    if (isObj(content.labels)) delete content.labels[id];
+  }
+  if (Array.isArray(content.pages)) content.pages = content.pages.filter((p) => !REMOVED_PAGE_IDS.includes(p.id));
+  return content;
+}
 /** Fill keys missing from saved content with defaults (so new fields appear after upgrades). */
 function mergeDefaults(def, cur) {
   if (!isObj(def) || !isObj(cur)) return cur === undefined ? def : cur;
@@ -67,11 +78,11 @@ function getContent() {
     Promise.resolve(store.set('content', cur)).catch(fail);
     console.log('ℹ️  Migrated saved content to version ' + def.version + ' (old copy kept as a backup file).');
   }
-  const merged = mergeDefaults(def, cur);
+  const merged = pruneRemovedPages(mergeDefaults(def, cur));
   // make sure every known page exists in the page list (new pages appear switched off)
   if (!Array.isArray(merged.pages)) merged.pages = def.pages;
   else if (Array.isArray(def.pages)) {
-    const ON_BY_DEFAULT = ['photos', 'aaravune']; // pages the owner asked for — switched on right away after an upgrade
+    const ON_BY_DEFAULT = ['photos', 'aaravune', 'friends']; // pages the owner asked for — switched on right away after an upgrade
     for (const p of def.pages) {
       if (merged.pages.find((x) => x.id === p.id)) continue;
       const at = def.pages.findIndex((d) => d.id === p.id), prev = def.pages[at - 1];
@@ -199,7 +210,7 @@ admin.put('/content', async (req, res) => {
   if (!isObj(body) || !isObj(body.site) || !isObj(body.theme) || !Array.isArray(body.pages)) {
     return res.status(400).json({ error: 'Invalid content structure.' });
   }
-  await store.set('content', body);
+  await store.set('content', pruneRemovedPages(body));
   res.json({ ok: true, savedAt: new Date().toISOString(), storage: store.kind });
 });
 

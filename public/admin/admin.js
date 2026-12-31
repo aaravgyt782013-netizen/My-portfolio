@@ -576,21 +576,6 @@
       ] },
       labelPanel('projects')
     ] },
-    { id: 'products', page: 'products', label: 'Store (Canteen)', icon: 'shopping-bag', panels: [
-      { title: 'Page header', path: 'products', fields: pageHead() },
-      { title: 'Products & services', path: 'products', fields: [
-        { key: 'items', type: 'list', itemLabel: 'Product', titleKey: 'name', subKey: 'price', thumbKey: 'image', newItem: { name: 'New product', description: '', image: '', price: '₹0', badge: '', features: [], buttonText: 'Buy now', link: '' }, fields: [
-          { key: 'name', label: 'Name' },
-          { key: 'price', label: 'Price tag', help: 'Any text: ₹499, $9, Free, From ₹999…' },
-          { key: 'description', label: 'Description', type: 'textarea', rows: 3 },
-          { key: 'image', label: 'Image', type: 'image' },
-          { key: 'badge', label: 'Ribbon (optional)', help: 'e.g. New, Bestseller, Sale' },
-          { key: 'features', label: 'Features (bullet list)', type: 'tags' },
-          { key: 'buttonText', label: 'Button text' },
-          { key: 'link', label: 'Buy / order link', type: 'url', full: true, help: 'Gumroad, Razorpay, Instamojo, WhatsApp link, or <code class="k">/contact</code>' }] }
-      ] },
-      labelPanel('products')
-    ] },
     { id: 'aaravune', page: 'aaravune', label: 'Aaravune (Music app)', icon: 'music', panels: [
       { title: 'Page header', path: 'aaravune', fields: pageHead() },
       { title: 'App details', path: 'aaravune', fields: [
@@ -629,25 +614,25 @@
       ] },
       labelPanel('aaravune')
     ] },
-    { id: 'experience', page: 'experience', label: 'Journey (Timetable)', icon: 'briefcase', panels: [
-      { title: 'Page header', path: 'experience', fields: pageHead() },
-      { title: 'Timeline', path: 'experience', fields: [
-        { key: 'items', type: 'list', itemLabel: 'Period', titleKey: 'role', subKey: 'period', newItem: { period: '2026', role: 'New milestone', company: '', description: '' }, fields: [
-          { key: 'role', label: 'Title / role' }, { key: 'company', label: 'Company / place' },
-          { key: 'period', label: 'Period' }, { key: 'description', label: 'Description', type: 'textarea', rows: 3 }] }
-      ] }
-    ] },
-    { id: 'gallery', page: 'gallery', label: 'Gallery (Polaroids)', icon: 'image', panels: [
-      { title: 'Page header & Instagram', path: 'gallery', fields: pageHead([
-        { key: 'instagramHandle', label: 'Instagram handle', placeholder: '@yourname' },
-        { key: 'instagramUrl', label: 'Instagram profile link', type: 'url' }]) },
-      { title: 'Photos', path: 'gallery', render: renderBulkGallery, fields: [
-        { key: 'items', type: 'list', itemLabel: 'Photo', titleKey: 'caption', thumbKey: 'image', newItem: { image: '', caption: '', link: '' }, fields: [
-          { key: 'image', label: 'Image', type: 'image' },
-          { key: 'caption', label: 'Handwritten caption' },
-          { key: 'link', label: 'Link (optional)', type: 'url', help: 'e.g. the Instagram post. If empty, the photo opens in a lightbox.' }] }
+    { id: 'friends', page: 'friends', label: 'Friends', icon: 'heart', intro: 'Your people, shown properly: photo, name, role, a line about them and their social links. Add a card for each friend, upload their photo, then fill in whichever socials they use — empty links are hidden automatically.', panels: [
+      { title: 'Page header', path: 'friends', fields: pageHead([{ key: 'emptyText', label: 'Text when no friends are added yet', full: true }]) },
+      { title: 'Friend cards', path: 'friends', hint: 'Use the arrows on each card to reorder. Leave a social link blank and its icon simply won’t show on that friend’s card.', fields: [
+        { key: 'items', type: 'list', itemLabel: 'Friend', titleKey: 'name', subKey: 'role', thumbKey: 'photo', newItem: { name: 'New friend', role: '', badge: '', location: '', bio: '', photo: '', instagramUrl: '', discordUrl: '', githubUrl: '', youtubeUrl: '', twitterUrl: '', websiteUrl: '', email: '' }, fields: [
+          { key: 'name', label: 'Name' },
+          { key: 'role', label: 'Role / relation', placeholder: 'Best friend, classmate, gaming buddy…' },
+          { key: 'badge', label: 'Badge / tag (optional)', placeholder: 'Bestie, Day one, Partner in crime…' },
+          { key: 'location', label: 'Location (optional)', placeholder: 'Delhi, Mumbai…' },
+          { key: 'bio', label: 'About them', type: 'textarea', rows: 3, full: true },
+          { key: 'photo', label: 'Photo', type: 'image', help: 'Upload or pick from the media library. If empty, their initials are shown instead.' },
+          { key: 'instagramUrl', label: 'Instagram link', type: 'url', full: true },
+          { key: 'discordUrl', label: 'Discord link', type: 'url', full: true, help: 'Their profile or server invite link.' },
+          { key: 'githubUrl', label: 'GitHub link', type: 'url', full: true },
+          { key: 'youtubeUrl', label: 'YouTube link', type: 'url', full: true },
+          { key: 'twitterUrl', label: 'X / Twitter link', type: 'url', full: true },
+          { key: 'websiteUrl', label: 'Website / other link', type: 'url', full: true },
+          { key: 'email', label: 'Email (optional)', inputType: 'email', full: true, help: 'Just the address is fine — the mailto: is added automatically.' }] }
       ] },
-      labelPanel('gallery')
+      labelPanel('friends')
     ] },
     { id: 'photos', page: 'photos', label: 'Photos (Memory Box)', icon: 'camera', intro: 'Your private-feeling memory box at /photos — the 👓 specs button in the top bar opens it in a new tab. Every photo gets a handwritten memory note beside it. Anything you pin or save here goes live for every visitor.', panels: [
       { title: '📌 Pin a new memory', render: renderPhotoQuickAdd },
@@ -833,9 +818,8 @@
     var cards = [
       ['layout-grid', on + '/' + c.pages.length, 'Pages live', 'pages'],
       ['folder', (c.projects.items || []).length, 'Projects', 'projects'],
-      ['shopping-bag', (c.products.items || []).length, 'Products', 'products'],
       ['code', (c.skills.items || []).length, 'Skills', 'skills'],
-      ['image', (c.gallery.items || []).length, 'Gallery photos', 'gallery'],
+      ['heart', ((c.friends || {}).items || []).length, 'Friends', 'friends'],
       ['camera', ((c.photos || {}).items || []).length, 'Memories (/photos)', 'photos'],
       ['inbox', messages.length, unread ? unread + ' unread' : 'Messages', 'messages'],
       ['share-2', (c.socials || []).length, 'Social links', 'socials']
@@ -866,15 +850,6 @@
         changed(); go('theme'); toast('Applied “' + p.name + '” — remember to save');
       } }, [h('span', { class: 'sw3', html: '<i style="background:' + p.primary + '"></i><i style="background:' + p.secondary + '"></i><i style="background:' + p.background + '"></i>' }), p.name]);
     })));
-  }
-
-  function renderBulkGallery(panel) {
-    var dz = dropzone(function (files) {
-      files.forEach(function (f) { if (!/\.pdf$/i.test(f.name)) state.gallery.items.push({ image: f.url, caption: '', link: '' }); });
-      changed(); go('gallery');
-    }, 'image/*');
-    dz.querySelector('div').innerHTML = '<b>Bulk add photos</b> — click or drop several images to add them to the wall';
-    panel.appendChild(dz);
   }
 
   /* ---- Photos: quick add form ("pin & publish") ---- */
@@ -933,7 +908,7 @@
   }
 
   function renderAllLabels(el) {
-    var names = { general: 'Global', home: 'Home page', about: 'About page', skills: 'Skills / report card', projects: 'Projects page', products: 'Store page', aaravune: 'Aaravune page', gallery: 'Gallery page', photos: 'Photos / memory box', playground: 'Playground page', contact: 'Contact page & form', footer: 'Footer', cmdk: 'Command menu (Ctrl+K)', terminal: 'Terminal' };
+    var names = { general: 'Global', home: 'Home page', about: 'About page', skills: 'Skills / report card', projects: 'Projects page', aaravune: 'Aaravune page', friends: 'Friends page', photos: 'Photos / memory box', playground: 'Playground page', contact: 'Contact page & form', footer: 'Footer', cmdk: 'Command menu (Ctrl+K)', terminal: 'Terminal' };
     Object.keys(state.labels || {}).forEach(function (g) {
       var panel = h('div', { class: 'panel' }, [h('h3', { text: names[g] || humanize(g) })]);
       panel.appendChild(labelFields(g));

@@ -17,9 +17,7 @@ A **backbencher-themed** multi-page developer portfolio (chalkboard dark mode, n
 | Services | `/services` | Index-card services |
 | Skills | `/skills` | Skills shown as a **report card** with marks, auto-grades (A+, A, B+…), teacher's remarks and a "PROMOTED" stamp |
 | Projects | `/projects` | "Assignments" with grade stamps, tag filters, search and detail pop-ups |
-| Store | `/store` | "The canteen": products with price tags and ribbons |
-| Journey | `/journey` | "My timetable": a timeline that fills as you scroll |
-| Gallery | `/gallery` | Polaroid wall with lightbox and an Instagram follow button |
+| Friends | `/friends` | My people: photo cards with name, role, bio and social links (Instagram, Discord, GitHub, YouTube, X, website, email) |
 | Photos | `/photos` | **My memory box.** Every photo has a handwritten **memory note** pinned beside it, with date, place and a year filter. The 👓 specs button in the top bar opens it in a new tab |
 | Playground | `/playground` | **Doodle on my desk** (save as PNG), **paper-toss game** with wind and best score, **homework excuse generator** |
 | Contact | `/contact` | Email (copy button), **Instagram card**, socials and a paper-plane **note form** |
@@ -47,12 +45,12 @@ Fun extras:
 **Admin panel** (`/admin`)
 - Login page. Email and password come from **environment variables**
 - **Pages & Menu:** turn pages on/off, show them in the top menu or not, rename them, change their URL, emoji, blurb and browser-tab title, and reorder them
-- A tab for every page, covering every field: hero, polaroid, ID card, report card and grading scale, projects, store, timeline, gallery, playground games, contact and Instagram card, 404 slip, teacher mode and terminal
+- A tab for every page, covering every field: hero, polaroid, ID card, report card and grading scale, projects, friends (photo + info + social links per friend), playground games, contact and Instagram card, 404 slip, teacher mode and terminal
 - **All Small Texts:** every button label, hint, placeholder and menu word on the site
 - **Colors & Theme:** chalkboard and notebook colors, paper and four sticky-note colors, 7 presets, Google Fonts (heading, body, handwriting, mono), text size, roundness, width, background pattern, and every effect on/off
 - **Custom code:** extra CSS and `<head>` HTML (analytics, verification tags)
 - **Photos (Memory Box):** "Pin & publish" a photo with its memory note, date, place and note colour in one step. It's saved to the server and goes live for every visitor straight away. You can edit, hide, reorder, duplicate, delete, bulk-add and sort by date, switch between journal and wall layouts, and choose what the 👓 specs button does (open Photos, teacher mode or hidden)
-- **Media:** upload (drag and drop), media library, bulk-add gallery photos
+- **Media:** upload (drag and drop) and a media library used by every photo field (projects, friends, memory box…)
 - **Live preview** that follows the page you're editing (desktop and mobile views)
 - Inbox for contact-form messages, backup export/import, reset to defaults, `Ctrl/Cmd + S` to save
 
