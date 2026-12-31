@@ -552,6 +552,8 @@ body:not(.no-anim) .report.visible .rp-stamp { animation: stamp .5s .9s cubic-be
 .friend-loc { display: inline-flex; align-items: center; gap: .35rem; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; margin-top: .15rem; }
 .friend-loc .icon { width: 14px; height: 14px; }
 .friend-body p { color: var(--muted); font-size: .96rem; margin-top: .55rem; }
+.friend-bday { display: inline-flex; align-items: center; gap: .4rem; color: var(--muted); font-size: .72rem; text-transform: uppercase; letter-spacing: .08em; margin-top: .65rem; }
+.friend-bday .icon { width: 15px; height: 15px; color: var(--secondary); }
 .friend-socials { margin-top: auto; padding-top: 1rem; }
 .friend-socials small { display: block; text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-size: .68rem; margin-bottom: .55rem; }
 .friend-links a { width: 44px; height: 44px; }

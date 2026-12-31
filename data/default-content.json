@@ -789,6 +789,7 @@
         "role": "Best friend",
         "badge": "Bestie",
         "location": "",
+        "birthday": "2011-03-14",
         "bio": "Edit this card from Admin → Friends: add a real name, photo, a line about them and their social links.",
         "photo": "",
         "instagramUrl": "",
@@ -804,6 +805,7 @@
         "role": "Classmate",
         "badge": "",
         "location": "",
+        "birthday": "2011-07-02",
         "bio": "Partner in classroom crimes, last-minute homework rescues and canteen samosa runs.",
         "photo": "",
         "instagramUrl": "",
@@ -819,6 +821,7 @@
         "role": "Gaming partner",
         "badge": "",
         "location": "",
+        "birthday": "2010-11-25",
         "bio": "Ranked grinds, clutch moments and voice-chat chaos — edit this placeholder with your real buddy's details.",
         "photo": "",
         "instagramUrl": "",
@@ -1045,7 +1048,8 @@
     "friends": {
       "friendsWord": "friends",
       "findThemOn": "Find them on",
-      "sayHi": "Say hi"
+      "sayHi": "Say hi",
+      "birthday": "Birthday"
     },
     "playground": {
       "clear": "Clear",

@@ -614,14 +614,15 @@
       ] },
       labelPanel('aaravune')
     ] },
-    { id: 'friends', page: 'friends', label: 'Friends', icon: 'heart', intro: 'Your people, shown properly: photo, name, role, a line about them and their social links. Add a card for each friend, upload their photo, then fill in whichever socials they use — empty links are hidden automatically.', panels: [
+    { id: 'friends', page: 'friends', label: 'Friends', icon: 'heart', intro: 'Your people, shown properly: photo, name, role, birthday, a line about them and their social links. Add a card for each friend, upload their photo, then fill in whichever socials they use — empty links are hidden automatically.', panels: [
       { title: 'Page header', path: 'friends', fields: pageHead([{ key: 'emptyText', label: 'Text when no friends are added yet', full: true }]) },
       { title: 'Friend cards', path: 'friends', hint: 'Use the arrows on each card to reorder. Leave a social link blank and its icon simply won’t show on that friend’s card.', fields: [
-        { key: 'items', type: 'list', itemLabel: 'Friend', titleKey: 'name', subKey: 'role', thumbKey: 'photo', newItem: { name: 'New friend', role: '', badge: '', location: '', bio: '', photo: '', instagramUrl: '', discordUrl: '', githubUrl: '', youtubeUrl: '', twitterUrl: '', websiteUrl: '', email: '' }, fields: [
+        { key: 'items', type: 'list', itemLabel: 'Friend', titleKey: 'name', subKey: 'role', thumbKey: 'photo', newItem: { name: 'New friend', role: '', badge: '', location: '', birthday: '', bio: '', photo: '', instagramUrl: '', discordUrl: '', githubUrl: '', youtubeUrl: '', twitterUrl: '', websiteUrl: '', email: '' }, fields: [
           { key: 'name', label: 'Name' },
           { key: 'role', label: 'Role / relation', placeholder: 'Best friend, classmate, gaming buddy…' },
           { key: 'badge', label: 'Badge / tag (optional)', placeholder: 'Bestie, Day one, Partner in crime…' },
           { key: 'location', label: 'Location (optional)', placeholder: 'Delhi, Mumbai…' },
+          { key: 'birthday', label: 'Birthday', inputType: 'date', help: 'Optional. Shown below their info on the Friends page. Leave empty to hide it.' },
           { key: 'bio', label: 'About them', type: 'textarea', rows: 3, full: true },
           { key: 'photo', label: 'Photo', type: 'image', help: 'Upload or pick from the media library. If empty, their initials are shown instead.' },
           { key: 'instagramUrl', label: 'Instagram link', type: 'url', full: true },

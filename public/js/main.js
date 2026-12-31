@@ -493,6 +493,7 @@
     var cards = items.map(function (it, i) {
       var name = it.name || 'Friend';
       var links = friendSocials(it);
+      var bday = it.birthday ? '<span class="friend-bday mono">' + I.ui('party-popper') + esc(L('friends', 'birthday')) + ' · ' + esc(fmtDate(it.birthday)) + '</span>' : '';
       var photo = it.photo ? img(it.photo, name) : '<div class="friend-ph-empty"><span>' + initials(name) + '</span></div>';
       return '<article class="friend-card reveal" style="--r:' + rot(i + 1, .8) + 'deg">' +
         '<div class="friend-media"><span class="tape"></span>' + photo +
@@ -502,6 +503,7 @@
           (it.role ? '<span class="friend-role hand">' + esc(it.role) + '</span>' : '') +
           (it.location ? '<span class="friend-loc mono">' + I.ui('map-pin') + esc(it.location) + '</span>' : '') +
           (it.bio ? '<p>' + esc(it.bio).replace(/\n/g, '<br>') + '</p>' : '') +
+          bday +
           (links ? '<div class="friend-socials"><small class="mono">' + esc(L('friends', 'findThemOn')) + '</small><div class="socials friend-links">' + links + '</div></div>' : '') +
         '</div></article>';
     }).join('');
