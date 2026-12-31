@@ -892,6 +892,26 @@
     "emptyText": "No memories pinned yet — still picking the best ones 📸",
     "items": [
       {
+        "image": "/assets/memory-sahil-allina-newyear-2.webp",
+        "memory": "Ran into Sahil & Allina at the 2027 New Year party — they're big influencers! Dancing into the new year under all those lights, still can't believe this happened 🎉 Their YouTube channel is @sahilandallina!",
+        "date": "2026-12-31",
+        "place": "2027 New Year party",
+        "color": "1",
+        "hidden": false,
+        "link": "https://www.youtube.com/@sahilandallina",
+        "linkLabel": "Sahil & Allina on YouTube"
+      },
+      {
+        "image": "/assets/memory-sahil-allina-newyear-1.webp",
+        "memory": "Minutes before midnight at the 2027 New Year party — clicked this with Sahil of @sahilandallina. Big influencers, such a fun moment to start the year with! ✨",
+        "date": "2026-12-31",
+        "place": "2027 New Year party",
+        "color": "2",
+        "hidden": false,
+        "link": "https://www.youtube.com/@sahilandallina",
+        "linkLabel": "Sahil & Allina on YouTube"
+      },
+      {
         "image": "/assets/profile.webp",
         "memory": "Night walk after a long day of coding. City lights, cold air, zero bugs in my head for once. Silent moves, loud dreams.",
         "date": "2025-12-14",
@@ -1162,7 +1182,8 @@
       "openPhoto": "Open photo",
       "memoryTitle": "a note from me",
       "place": "📍",
-      "dateWord": "📅"
+      "dateWord": "📅",
+      "watchChannel": "Watch them on YouTube"
     }
   },
   "socials": [

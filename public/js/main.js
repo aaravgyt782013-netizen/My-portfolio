@@ -559,12 +559,14 @@
     var list = items.map(function (it, i) {
       var date = ph.showDates !== false && it.date ? '<span class="mem-date mono">' + esc(L('photos', 'dateWord')) + ' ' + esc(fmtDate(it.date)) + '</span>' : '';
       var place = it.place ? '<span class="mem-place">' + esc(L('photos', 'place')) + ' ' + esc(it.place) + '</span>' : '';
+      var link = it.link ? '<a class="mem-link hand" ' + href(it.link) + '>' + I.brand('youtube') + esc(it.linkLabel || L('photos', 'watchChannel')) + I.ui('arrow-up-right') + '</a>' : '';
       var photo = '<button class="polaroid mem-photo" type="button" data-i="' + i + '" style="--r:' + rot(i + 1, 1.1) + 'deg" aria-label="' + esc(L('photos', 'openPhoto')) + '">' +
         '<span class="tape"></span>' + img(it.image, it.memory ? it.memory.slice(0, 80) : '') + '</button>';
-      var note = it.memory || date || place ? '<div class="mem-note c' + noteColor(it, i) + '" style="--r:' + rot(i + 4, .9) + 'deg"><span class="pin"></span>' +
+      var note = it.memory || date || place || link ? '<div class="mem-note c' + noteColor(it, i) + '" style="--r:' + rot(i + 4, .9) + 'deg"><span class="pin"></span>' +
         (journal ? '<span class="mem-k mono">' + esc(L('photos', 'memoryTitle')) + '</span>' : '') +
         (it.memory ? '<p class="hand">' + esc(it.memory).replace(/\n/g, '<br>') + '</p>' : '') +
-        (date || place ? '<div class="mem-meta">' + date + place + '</div>' : '') + '</div>' : '';
+        (date || place ? '<div class="mem-meta">' + date + place + '</div>' : '') +
+        (link ? '<div class="mem-linkrow">' + link + '</div>' : '') + '</div>' : '';
       return '<article class="memory reveal' + (i % 2 ? ' flip' : '') + '" data-y="' + yearOf(it.date) + '">' + photo + note + (journal && i < items.length - 1 ? '<span class="mem-string" aria-hidden="true">' + D.arrow + '</span>' : '') + '</article>';
     }).join('');
     return '<section class="page"><div class="container">' + pageHead('photos', ph) + bar +

@@ -684,11 +684,13 @@
     { id: 'photos', page: 'photos', label: 'Photos (Memory Box)', icon: 'camera', intro: 'Your private-feeling memory box at /photos — the 👓 specs button in the top bar opens it in a new tab. Every photo gets a handwritten memory note beside it. Anything you pin or save here goes live for every visitor.', panels: [
       { title: '📌 Pin a new memory', render: renderPhotoQuickAdd },
       { title: 'Your memories', hint: 'Edit any note, swap a photo, change the date/place, hide one for a while, reorder with the arrows, duplicate or delete. Remember to hit Save.', path: 'photos', render: renderPhotoTools, fields: [
-        { key: 'items', type: 'list', itemLabel: 'Memory', titleKey: 'memory', subKey: 'date', thumbKey: 'image', newItem: { image: '', memory: '', date: '', place: '', color: 'auto', hidden: false }, fields: [
+        { key: 'items', type: 'list', itemLabel: 'Memory', titleKey: 'memory', subKey: 'date', thumbKey: 'image', newItem: { image: '', memory: '', date: '', place: '', color: 'auto', hidden: false, link: '', linkLabel: '' }, fields: [
           { key: 'image', label: 'Photo', type: 'image' },
           { key: 'memory', label: 'Memory note (shown beside the photo)', type: 'textarea', rows: 4, help: 'Write it like a diary — new lines are kept.' },
           { key: 'date', label: 'Date', inputType: 'date', help: 'Optional. Used for the year filter.' },
           { key: 'place', label: 'Place', placeholder: 'Delhi, school, the ground…' },
+          { key: 'link', label: 'Link (optional)', type: 'url', full: true, help: 'Shown as a button under the memory note — e.g. a YouTube channel or Instagram post.' },
+          { key: 'linkLabel', label: 'Link button text (optional)', placeholder: 'Watch them on YouTube' },
           { key: 'color', label: 'Note colour', type: 'select', options: NOTE_COLORS },
           { key: 'hidden', label: 'Hide this memory from visitors', type: 'toggle' }] }
       ] },
